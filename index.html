@@ -1,876 +1,673 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Harrisburg Horse Sale Simulator</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172027;color:white;font-family:Arial,sans-serif}
-canvas{display:block;touch-action:none}
-#topbar{position:fixed;z-index:5;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.brand,#status,#help,#panel,#settings{background:rgba(13,20,25,.93);border:1px solid #ffffff28;border-radius:10px}
-.brand{padding:10px 12px;pointer-events:none}
-.brand strong{display:block;color:#d5ad61;font-size:12px;letter-spacing:1px}
-.brand span{font-size:10px;color:#ccd2d6}
+body{margin:0;overflow:hidden;background:#17191b;color:white;font-family:Arial,sans-serif}
+canvas{display:block}
+#top{position:fixed;top:0;left:0;padding:14px 18px;z-index:5;pointer-events:none;text-shadow:0 2px 5px #000}
+#top h2{margin:0;font-size:19px;letter-spacing:1px}
+#top small{color:#ddd}
+#help{position:fixed;bottom:14px;left:14px;padding:11px 14px;background:#101820df;border-radius:9px;font-size:12px;line-height:1.6;z-index:5;max-width:220px}
+#inspect{display:none;position:fixed;right:14px;top:75px;width:270px;max-width:calc(100vw - 28px);padding:16px;background:#101820f2;border:1px solid #9b8a69;border-radius:12px;z-index:8;line-height:1.6}
+#inspect h3{color:#e7c27b;margin:0 0 10px}
 button{cursor:pointer}
-#soundBtn,#menuBtn{pointer-events:auto;background:#202e37;color:white;border:1px solid #b48a4d;padding:11px 10px;border-radius:8px;font-size:11px;font-weight:bold}
-#soundBtn.active{background:#31553e}
-#status{position:fixed;z-index:5;top:78px;left:50%;transform:translateX(-50%);padding:7px 12px;font-size:10px;white-space:nowrap}
-#help{position:fixed;z-index:4;left:12px;bottom:12px;padding:9px;font-size:10px;pointer-events:none}
-#joystick{position:fixed;z-index:7;left:22px;bottom:25px;width:116px;height:116px;border-radius:50%;border:1px solid #ffffff66;background:#18232b99;display:none;touch-action:none}
-#stick{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#d5ad61;border:2px solid white}
-#lookHint{position:fixed;right:12px;bottom:20px;z-index:4;font-size:10px;background:#10182099;padding:8px;border-radius:7px;display:none}
-#panel{position:fixed;z-index:6;right:12px;bottom:12px;width:min(310px,calc(100% - 24px));padding:13px;display:none}
-#panel h3{color:#d5ad61;font-size:14px;margin:0 0 8px}
-#panel p{font-size:12px;line-height:1.5}
-#panel button,#settings button{background:#293943;color:white;border:1px solid #b48a4d;border-radius:7px;padding:9px}
-#settings{position:fixed;z-index:8;right:12px;top:75px;width:230px;padding:13px;display:none}
-#settings label{display:block;font-size:11px;margin:12px 0}
-#settings input{width:100%}
-#modal{position:fixed;z-index:10;inset:0;background:#070c11eF;display:flex;align-items:center;justify-content:center;padding:20px}
-.modalbox{max-width:460px;background:#17232b;border:1px solid #b48a4d;border-radius:15px;padding:22px}
-.modalbox h1{font-size:21px;color:#d5ad61}
-.modalbox p{font-size:13px;line-height:1.5;color:#d6dde1}
-.modalbox button{background:#b88e4c;color:#101820;border:0;border-radius:8px;padding:13px;font-weight:bold}
-@media(pointer:coarse){#joystick{display:block}#lookHint{display:block}#help{max-width:155px;font-size:9px}}
+#inspect button,#settings button{background:#bd914d;color:#171717;border:0;border-radius:6px;padding:9px 13px;font-weight:bold;margin-top:10px}
+#joystick{position:fixed;bottom:28px;left:25px;width:115px;height:115px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff55;z-index:6;touch-action:none}
+#stick{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#ddd9;border:2px solid white}
+#settingsBtn{position:fixed;right:14px;bottom:14px;z-index:7;background:#17232ddd;border:1px solid #aaa;color:white;padding:11px;border-radius:8px}
+#settings{display:none;position:fixed;right:14px;bottom:65px;width:220px;padding:15px;background:#101820ee;border-radius:10px;z-index:8}
+#settings label{display:block;font-size:13px;margin-top:12px}
+#intro{position:fixed;inset:0;background:#101820ed;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+#introBox{max-width:430px;background:#202a30;border:1px solid #8a9296;border-radius:15px;padding:25px;text-align:center}
+#intro h1{font-size:25px}
+#intro p{color:#ddd;line-height:1.55}
+#start{background:#bd914d;border:0;border-radius:8px;padding:13px 25px;font-size:16px;font-weight:bold}
+@media(min-width:800px){#joystick{display:none}}
 </style>
 </head>
 <body>
 
-<div id="topbar">
- <div class="brand">
-  <strong>HARRISBURG HORSE SALE</strong>
-  <span>Interactive Sale Complex</span>
- </div>
- <div style="display:flex;gap:6px">
-  <button id="menuBtn">SETTINGS</button>
-  <button id="soundBtn">ENABLE SALE AUDIO</button>
- </div>
+<div id="top">
+<h2>HARRISBURG HORSE SALE</h2>
+<small>Farm Show Complex • Virtual Sale Experience</small>
 </div>
 
-<div id="status">Main Exhibition Hall · Explore the complex</div>
-<div id="help">WASD / arrows to move<br>Mouse to look<br>Phone: joystick + drag screen</div>
+<div id="help">
+<b>CONTROLS</b><br>
+WASD / Arrow keys: Walk<br>
+Mouse drag: Look around<br>
+E: Inspect nearest horse<br>
+Mobile: Joystick + drag screen<br>
+Walk near a horse to inspect it.
+</div>
+
+<div id="inspect">
+<h3 id="horseName">Horse</h3>
+<div id="horseInfo"></div>
+<button id="closeInspect">Close</button>
+</div>
+
 <div id="joystick"><div id="stick"></div></div>
-<div id="lookHint">Drag screen to look</div>
-
-<div id="panel">
- <h3 id="horseTitle">Horse Inspection</h3>
- <p id="horseInfo"></p>
- <button id="inspectClose">CLOSE</button>
- <button id="noteBtn">ADD TO NOTES</button>
-</div>
-
+<button id="settingsBtn">⚙ Settings</button>
 <div id="settings">
- <strong style="color:#d5ad61">SIMULATOR SETTINGS</strong>
- <label>Movement Speed<input id="speed" type="range" min="2" max="8" step=".5" value="4.5"></label>
- <label>Look Sensitivity<input id="sens" type="range" min=".5" max="2" step=".1" value="1"></label>
- <label>Sound Volume<input id="volume" type="range" min="0" max="1" step=".05" value=".65"></label>
- <button id="settingsClose">DONE</button>
+<b>SIMULATOR SETTINGS</b>
+<label>Movement speed <input id="speed" type="range" min="2" max="9" value="5"></label>
+<label>Look sensitivity <input id="sensitivity" type="range" min="1" max="10" value="5"></label>
+<label>Sound <input id="sound" type="checkbox" checked></label>
+<button id="closeSettings">Close</button>
 </div>
 
-<div id="modal">
- <div class="modalbox">
-  <h1>Harrisburg Horse Sale</h1>
-  <p>Welcome to the virtual Harrisburg horse sale complex.</p>
-  <p>Explore one massive indoor exhibition building containing separate equine arenas, consignor stalls, and a central sales ring.</p>
-  <p><b>Mobile:</b> Use the joystick to move and drag the screen to look around.</p>
-  <p><b>Computer:</b> Use WASD or arrow keys to move and your mouse to look.</p>
-  <button id="enterBtn">ENTER THE SALE COMPLEX</button>
- </div>
+<div id="intro">
+<div id="introBox">
+<h1>HARRISBURG HORSE SALE</h1>
+<p>Explore a large indoor horse sale facility. Visit the equine sections, walk through the connecting hallways, inspect horses, and explore the main sales ring.</p>
+<p><small>All horse names, catalog details, and estimated values are fictional simulation data.</small></p>
+<button id="start">ENTER THE BUILDING</button>
+</div>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-/* SCENE */
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87939a);
-scene.fog=new THREE.Fog(0x87939a,35,120);
+scene.background=new THREE.Color(0x89949b);
+scene.fog=new THREE.Fog(0x89949b,75,175);
 
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
-camera.position.set(0,1.7,25);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,300);
+camera.position.set(0,1.7,40);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe4edf5,0x554b3d,2));
+scene.add(new THREE.HemisphereLight(0xe1e9ef,0x514638,2));
 
-const sunlight=new THREE.DirectionalLight(0xffedcf,2);
-sunlight.position.set(-18,28,14);
-sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(1024,1024);
-scene.add(sunlight);
+const sun=new THREE.DirectionalLight(0xffe5c5,2);
+sun.position.set(-25,40,25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
 
-const M={
- floor:new THREE.MeshStandardMaterial({color:0x777b7b,roughness:.9}),
- wall:new THREE.MeshStandardMaterial({color:0xc3c5c2,roughness:.9}),
- dark:new THREE.MeshStandardMaterial({color:0x29343a}),
- steel:new THREE.MeshStandardMaterial({color:0x52616a,metalness:.6}),
- wood:new THREE.MeshStandardMaterial({color:0x684b32}),
- bedding:new THREE.MeshStandardMaterial({color:0x9b8665}),
- rail:new THREE.MeshStandardMaterial({color:0x333d42,metalness:.5}),
- gold:new THREE.MeshStandardMaterial({color:0xb48a4d}),
- white:new THREE.MeshStandardMaterial({color:0xe2e0d8})
+const mat={
+floor:new THREE.MeshStandardMaterial({color:0x777b7b,roughness:.95}),
+wall:new THREE.MeshStandardMaterial({color:0xb1ada2,roughness:.9}),
+metal:new THREE.MeshStandardMaterial({color:0x59636a,metalness:.65,roughness:.45}),
+wood:new THREE.MeshStandardMaterial({color:0x68472e,roughness:.85}),
+bedding:new THREE.MeshStandardMaterial({color:0xb5a078,roughness:1}),
+dark:new THREE.MeshStandardMaterial({color:0x25292b}),
+black:new THREE.MeshStandardMaterial({color:0x211c19}),
+brown:new THREE.MeshStandardMaterial({color:0x704329}),
+bay:new THREE.MeshStandardMaterial({color:0x57301e}),
+chestnut:new THREE.MeshStandardMaterial({color:0x8b4828}),
+gray:new THREE.MeshStandardMaterial({color:0x969b9c}),
+white:new THREE.MeshStandardMaterial({color:0xe5e1d5})
 };
 
-function box(w,h,d,mat,x,y,z){
- const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- o.position.set(x,y,z);
- o.castShadow=true;
- o.receiveShadow=true;
- scene.add(o);
- return o;
-}
-
-function beam(a,b,mat=M.steel,r=.09){
- const v=new THREE.Vector3().subVectors(b,a);
- const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),mat);
- o.position.copy(a).add(b).multiplyScalar(.5);
- o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());
- scene.add(o);
-}
-
-function sign(text,x,z,w=12){
- const c=document.createElement('canvas');
- c.width=512;c.height=128;
- const q=c.getContext('2d');
- q.fillStyle='#17232b';
- q.fillRect(0,0,512,128);
- q.strokeStyle='#c6a15e';
- q.lineWidth=7;
- q.strokeRect(5,5,502,118);
- q.fillStyle='#f2e8d3';
- q.font='bold 34px Arial';
- q.textAlign='center';
- q.textBaseline='middle';
- q.fillText(text,256,65);
- const tex=new THREE.CanvasTexture(c);
- const o=new THREE.Mesh(
-  new THREE.PlaneGeometry(w,2.25),
-  new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})
- );
- o.position.set(x,4.4,z);
- scene.add(o);
- return o;
-}
-
-/* ONE CONNECTED BUILDING */
-
-box(100,.5,90,M.floor,0,-.3,0);
-
-box(100,.5,1.2,M.wall,0,8,-45);
-box(100,.5,1.2,M.wall,0,8,45);
-box(1.2,8,90,M.wall,-50,4,0);
-box(1.2,8,90,M.wall,50,4,0);
-
-/* INTERNAL WALLS WITH OPEN DOORWAYS */
-
-function wallX(x,z1,z2,gap=6){
- const mid=(z1+z2)/2;
- const a=mid-gap,b=mid+gap;
- if(a>z1)box(.45,5,a-z1,M.wall,x,2.5,(z1+a)/2);
- if(z2>b)box(.45,5,z2-b,M.wall,x,2.5,(b+z2)/2);
-}
-
-function wallZ(z,x1,x2,gap=7){
- const mid=(x1+x2)/2;
- const a=mid-gap,b=mid+gap;
- if(a>x1)box(a-x1,5,.45,M.wall,(x1+a)/2,2.5,z);
- if(x2>b)box(x2-b,5,.45,M.wall,(b+x2)/2,2.5,z);
-}
-
-wallX(-19,-45,45,6);
-wallX(19,-45,45,6);
-wallZ(-14,-50,50,7);
-wallZ(16,-50,50,7);
-
-/* ROOF AND STEEL FRAME */
-
-box(100,.5,90,M.dark,0,12.3,0);
-
-for(let x=-45;x<=45;x+=10){
- beam(new THREE.Vector3(x,11.8,-43),new THREE.Vector3(x,11.8,43));
- beam(new THREE.Vector3(x,11.8,-43),new THREE.Vector3(x+5,8.8,0));
- beam(new THREE.Vector3(x,11.8,43),new THREE.Vector3(x+5,8.8,0));
- beam(new THREE.Vector3(x,11.8,0),new THREE.Vector3(x+5,8.8,-43));
- beam(new THREE.Vector3(x,11.8,0),new THREE.Vector3(x+5,8.8,43));
-}
-
-/* INDUSTRIAL LIGHTS */
-
-for(let x=-40;x<=40;x+=16){
- for(let z=-34;z<=34;z+=17){
-  const light=new THREE.PointLight(0xffe6c1,75,26,2);
-  light.position.set(x,10.5,z);
-  scene.add(light);
-  box(2.2,.15,1.1,M.white,x,11.6,z);
- }
-}
-
-/* ARENA SIGNS */
-
-sign('WELCOME • INFORMATION',0,-42,15);
-sign('STANDARDBRED ARENA',-34,-29,13);
-sign('OTHER EQUINE ARENA',0,-29,13);
-sign('CONSIGNOR STALLS',34,-29,13);
-sign('MAIN SALES RING',0,29,13);
-
-/* MAIN SALES RING */
-
-const ring=new THREE.Mesh(
- new THREE.CircleGeometry(12,48),
- new THREE.MeshStandardMaterial({color:0x8b7658})
-);
-ring.rotation.x=-Math.PI/2;
-ring.position.set(0,.02,28);
-scene.add(ring);
-
-for(let i=0;i<48;i++){
- const a=i*Math.PI*2/48;
- const x=Math.cos(a)*12;
- const z=28+Math.sin(a)*12;
- const p=box(.75,.9,.22,M.rail,x,.65,z);
- p.rotation.y=-a;
-}
-
-for(let r=0;r<4;r++){
- box(25,.35,2.2,M.wood,0,1.1+r*.72,42+r*2);
- box(25,.15,2.2,M.dark,0,1.3+r*.72,42+r*2);
-}
-
-box(3,1.5,2,M.wood,0,1,16);
-box(2.8,.18,1.8,M.gold,0,1.85,16);
-sign('AUCTIONEER',0,14,6);
-
-/* HORSES AND STALLS */
-
+const colliders=[];
 const horses=[];
-const horseNames=[
- 'Maple Ridge','Midnight Express','Copperfield',
- 'Silver Charm','Northstar','Blue Horizon',
- 'Golden Ticket','Harbor Lights','Quiet Storm',
- 'Meadow Lane','Royal Encore','Cedar Run'
-];
-
-function createHorse(x,z,i,area){
- const g=new THREE.Group();
- g.position.set(x,0,z);
- scene.add(g);
-
- const coats=[0x5b3928,0x2c2623,0x8a6545,0x4a3026,0x9b8c78];
- const coat=new THREE.MeshStandardMaterial({color:coats[i%5]});
-
- function part(geo,mat,px,py,pz,rz=0){
-  const o=new THREE.Mesh(geo,mat);
-  o.position.set(px,py,pz);
-  o.rotation.z=rz;
-  o.castShadow=true;
-  g.add(o);
- }
-
- part(new THREE.BoxGeometry(1.75,.85,.68),coat,0,1.55,0);
- part(new THREE.BoxGeometry(.42,1.1,.42),coat,.68,2.05,0,-.38);
- part(new THREE.BoxGeometry(.35,.7,.38),coat,.9,2.55,0,-.2);
- part(new THREE.BoxGeometry(.17,.8,.45),M.dark,.48,2.35,0,-.4);
-
- for(const lx of [-.55,.55]){
-  for(const lz of [-.23,.23]){
-   part(new THREE.BoxGeometry(.15,1.05,.16),coat,lx,.72,lz);
-  }
- }
-
- part(new THREE.BoxGeometry(.16,.95,.2),M.dark,-.95,1.25,0,.3);
-
- /* STALL RAILS */
- box(3.8,.12,.16,M.rail,x,1.05,z-1.55);
- box(3.8,.12,.16,M.rail,x,1.05,z+1.55);
- box(.14,1.1,3.2,M.rail,x-1.9,.55,z);
- box(.14,1.1,3.2,M.rail,x+1.9,.55,z);
- box(3.7,.07,3,M.bedding,x,.04,z);
-
- horses.push({
-  group:g,
-  name:horseNames[i%horseNames.length],
-  hip:101+i,
-  area:area,
-  sire:['Muscle Hill','Always B Miki','Chapter Seven'][i%3],
-  dam:['Maple Queen','Summer Sky','Dancing Light'][i%3],
-  price:[18000,24500,32000,15000,27500,41000][i%6]
- });
-}
-
-let hi=0;
-
-for(const [cx,cz,area] of [
- [-34,-29,'Standardbred'],
- [0,-29,'Other Equine'],
- [34,-29,'Consignor Stalls'],
- [0,22,'Sales Ring Holding']
-]){
- for(let r=0;r<2;r++){
-  for(let c=0;c<3;c++){
-   createHorse(cx-5+c*5,cz-5+r*8,hi++,area);
-  }
- }
-}
-
-/* PEOPLE WALKING AROUND */
-
 const people=[];
-const skin=new THREE.MeshStandardMaterial({color:0xc99d7c});
-const shirts=[0x354d60,0x52624b,0x7b493c,0x5d5b68,0x9a845f]
- .map(c=>new THREE.MeshStandardMaterial({color:c}));
-
-function createPerson(x,z,i){
- const g=new THREE.Group();
- g.position.set(x,0,z);
- scene.add(g);
-
- const torso=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.25,.65,4,7),
-  shirts[i%shirts.length]
- );
- torso.position.y=1.15;
- g.add(torso);
-
- const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),skin);
- head.position.y=1.85;
- g.add(head);
-
- const legs=[];
-
- for(const dx of [-.13,.13]){
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.7,.14),M.dark);
-  leg.position.set(dx,.48,0);
-  g.add(leg);
-  legs.push(leg);
- }
-
- people.push({
-  g,legs,
-  phase:Math.random()*6,
-  speed:.35+Math.random()*.35
- });
-}
-
-for(let i=0;i<26;i++){
- createPerson(-43+Math.random()*86,-39+Math.random()*77,i);
-}
-
-function updatePeople(dt,t){
- for(const p of people){
-  p.phase+=dt*p.speed*5;
-  p.g.position.x+=Math.sin(t*.18+p.phase)*dt*.4;
-  p.g.position.z+=Math.cos(t*.15+p.phase)*dt*.32;
-  p.legs[0].rotation.x=Math.sin(p.phase)*.5;
-  p.legs[1].rotation.x=-Math.sin(p.phase)*.5;
-  p.g.rotation.y=Math.sin(t*.1+p.phase)*.5;
- }
-}
-
-/* PLAYER CONTROLS */
-
-let yaw=0,pitch=0,started=false;
-let speed=4.5,sensitivity=1;
-const keys={};
-
-addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
-});
-
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-
-function updateCamera(){
- camera.rotation.order='YXZ';
- camera.rotation.y=yaw;
- camera.rotation.x=pitch;
-}
-
-let dragging=false,lx=0,ly=0;
-
-renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse'){
-  dragging=true;
-  lx=e.clientX;
-  ly=e.clientY;
- }
-});
-
-addEventListener('pointerup',()=>dragging=false);
-
-addEventListener('pointermove',e=>{
- if(dragging){
-  yaw-=(e.clientX-lx)*.003*sensitivity;
-  pitch=THREE.MathUtils.clamp(
-   pitch-(e.clientY-ly)*.003*sensitivity,-1.25,1.25
-  );
-  lx=e.clientX;
-  ly=e.clientY;
-  updateCamera();
- }
-});
-
-/* TOUCH LOOK */
-
-let touchLook=null;
-
-renderer.domElement.addEventListener('touchstart',e=>{
- for(const t of e.changedTouches){
-  if(t.clientX>innerWidth*.36){
-   touchLook={x:t.clientX,y:t.clientY,id:t.identifier};
-  }
- }
-},{passive:true});
-
-renderer.domElement.addEventListener('touchmove',e=>{
- if(!touchLook)return;
-
- for(const t of e.changedTouches){
-  if(t.identifier===touchLook.id){
-   yaw-=(t.clientX-touchLook.x)*.004*sensitivity;
-   pitch=THREE.MathUtils.clamp(
-    pitch-(t.clientY-touchLook.y)*.004*sensitivity,-1.25,1.25
-   );
-   touchLook.x=t.clientX;
-   touchLook.y=t.clientY;
-   updateCamera();
-  }
- }
-},{passive:true});
-
-renderer.domElement.addEventListener('touchend',e=>{
- for(const t of e.changedTouches){
-  if(t.identifier===touchLook?.id)touchLook=null;
- }
-},{passive:true});
-
-/* MOBILE JOYSTICK */
-
-const joy=document.getElementById('joystick');
-const stick=document.getElementById('stick');
-let joyId=null,jx=0,jy=0;
-
-function moveJoy(e){
- const r=joy.getBoundingClientRect();
- const dx=e.clientX-(r.left+r.width/2);
- const dy=e.clientY-(r.top+r.height/2);
- const len=Math.min(40,Math.hypot(dx,dy));
- const a=Math.atan2(dy,dx);
-
- jx=Math.cos(a)*len/40;
- jy=Math.sin(a)*len/40;
- stick.style.transform=`translate(${jx*40}px,${jy*40}px)`;
-}
-
-joy.addEventListener('pointerdown',e=>{
- joyId=e.pointerId;
- joy.setPointerCapture(joyId);
- moveJoy(e);
-});
-
-joy.addEventListener('pointermove',e=>{
- if(e.pointerId===joyId)moveJoy(e);
-});
-
-function endJoy(){
- joyId=null;
- jx=jy=0;
- stick.style.transform='translate(0,0)';
-}
-
-joy.addEventListener('pointerup',endJoy);
-joy.addEventListener('pointercancel',endJoy);
-
-function movement(dt){
- let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
- let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-
- if(Math.abs(jx)+Math.abs(jy)>.08){
-  f=-jy;
-  s=jx;
- }
-
- const len=Math.hypot(f,s)||1;
- f/=len;
- s/=len;
-
- camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt;
- camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;
-
- camera.position.x=THREE.MathUtils.clamp(camera.position.x,-47,47);
- camera.position.z=THREE.MathUtils.clamp(camera.position.z,-42,42);
- camera.position.y=1.7;
-}
-
-/* HORSE INSPECTION AND NOTES */
-
-const panel=document.getElementById('panel');
-const status=document.getElementById('status');
-let selected=null,notes=[];
-
-function inspect(){
- let nearest=null,d=4.5;
-
- for(const h of horses){
-  const dist=h.group.position.distanceTo(camera.position);
-  if(dist<d){
-   d=dist;
-   nearest=h;
-  }
- }
-
- if(!nearest){
-  status.textContent='Move closer to a horse to inspect it.';
-  return;
- }
-
- selected=nearest;
-
- document.getElementById('horseTitle').textContent=
-  'HIP '+nearest.hip+' · '+nearest.name;
-
- document.getElementById('horseInfo').innerHTML=
-  `Area: ${nearest.area}<br>
-   Sire: ${nearest.sire}<br>
-   Dam: ${nearest.dam}<br>
-   Practice estimate: $${nearest.price.toLocaleString()}<br><br>
-   <i>Fictional practice catalog entry — not an actual offering.</i>`;
-
- panel.style.display='block';
-}
-
-addEventListener('keydown',e=>{
- if(e.key.toLowerCase()==='e'&&!e.repeat)inspect();
-});
-
-renderer.domElement.addEventListener('dblclick',inspect);
-
-document.getElementById('inspectClose').onclick=()=>{
- panel.style.display='none';
-};
-
-document.getElementById('noteBtn').onclick=()=>{
- if(selected){
-  notes.push('Hip '+selected.hip+' — '+selected.name);
-  document.getElementById('horseInfo').innerHTML+=
-   '<br><b>Added to session notes.</b>';
- }
-};
-
-/* AUDIO SYSTEM — SAFARI FIX */
-
-let audioCtx=null;
-let master=null;
-let crowd=null;
-let audioOn=false;
-let hoofLoop=null;
-let auctionLoop=null;
-let ringVolume=.15;
-let lastCall=0;
-
-function createCrowd(){
- const buffer=audioCtx.createBuffer(
-  1,audioCtx.sampleRate*2,audioCtx.sampleRate
- );
-
- const data=buffer.getChannelData(0);
-
- for(let i=0;i<data.length;i++){
-  data[i]=(Math.random()*2-1)*.22;
- }
-
- const source=audioCtx.createBufferSource();
- source.buffer=buffer;
- source.loop=true;
-
- const filter=audioCtx.createBiquadFilter();
- filter.type='lowpass';
- filter.frequency.value=480;
-
- const gain=audioCtx.createGain();
- gain.gain.value=.035;
-
- source.connect(filter);
- filter.connect(gain);
- gain.connect(master);
- source.start();
-
- return gain;
-}
-
-function chime(){
- const o=audioCtx.createOscillator();
- const g=audioCtx.createGain();
- const now=audioCtx.currentTime;
-
- o.type='sine';
- o.frequency.setValueAtTime(620,now);
- o.frequency.exponentialRampToValueAtTime(850,now+.16);
-
- g.gain.setValueAtTime(.0001,now);
- g.gain.exponentialRampToValueAtTime(.13,now+.025);
- g.gain.exponentialRampToValueAtTime(.0001,now+.38);
-
- o.connect(g);
- g.connect(master);
- o.start(now);
- o.stop(now+.4);
-}
-
-function hoofSound(){
- if(!audioCtx||!audioOn)return;
-
- const now=audioCtx.currentTime;
-
- for(let i=0;i<2;i++){
-  const o=audioCtx.createOscillator();
-  const g=audioCtx.createGain();
-  const f=audioCtx.createBiquadFilter();
-
-  o.type='triangle';
-  o.frequency.value=i?105:138;
-
-  f.type='lowpass';
-  f.frequency.value=250;
-
-  g.gain.setValueAtTime(.0001,now+i*.14);
-  g.gain.exponentialRampToValueAtTime(.065,now+i*.14+.012);
-  g.gain.exponentialRampToValueAtTime(.0001,now+i*.14+.1);
-
-  o.connect(f);
-  f.connect(g);
-  g.connect(master);
-
-  o.start(now+i*.14);
-  o.stop(now+i*.14+.11);
- }
-}
-
-const announcements=[
- 'Hip number one oh four is coming into the ring.',
- 'We are looking for an opening bid.',
- 'Thank you, we have a bid.',
- 'Who would like to bid next?',
- 'Thank you. Sold on the bid.'
-];
-
-function announce(words){
- if(!audioOn||!window.speechSynthesis)return;
-
- try{
-  speechSynthesis.cancel();
-
-  const u=new SpeechSynthesisUtterance(words);
-  u.rate=.88;
-  u.pitch=.82;
-  u.volume=Math.max(.08,Math.min(1,ringVolume));
-
-  speechSynthesis.speak(u);
- }catch(e){
-  console.warn(e);
- }
-}
-
-/*
-IMPORTANT:
-AudioContext is created and resumed from the actual button tap.
-This is required for iPhone Safari audio permissions.
-*/
-
-function enableAudio(){
- const AC=window.AudioContext||window.webkitAudioContext;
-
- if(!AC){
-  status.textContent='This browser does not support Web Audio.';
-  return;
- }
-
- try{
-  if(!audioCtx){
-   audioCtx=new AC();
-
-   master=audioCtx.createGain();
-   master.gain.value=Number(
-    document.getElementById('volume').value
-   );
-
-   master.connect(audioCtx.destination);
-   crowd=createCrowd();
-  }
-
-  const resumePromise=
-   audioCtx.state==='suspended'
-    ?audioCtx.resume()
-    :Promise.resolve();
-
-  resumePromise.then(()=>{
-   audioOn=true;
-
-   document.getElementById('soundBtn').textContent='SALE AUDIO ON';
-   document.getElementById('soundBtn').classList.add('active');
-
-   status.textContent='Audio enabled · Walk toward the sales ring';
-
-   chime();
-
-   announce(
-    'Welcome to the Harrisburg horse sale. The sale is now in progress.'
-   );
-
-   clearInterval(hoofLoop);
-   clearInterval(auctionLoop);
-
-   hoofLoop=setInterval(()=>{
-    if(audioOn&&Math.random()<.75)hoofSound();
-   },1550);
-
-   auctionLoop=setInterval(()=>{
-    if(!audioOn)return;
-
-    const dist=Math.hypot(
-     camera.position.x,
-     camera.position.z-28
-    );
-
-    if(dist<39&&Date.now()-lastCall>9500){
-     lastCall=Date.now();
-
-     announce(
-      announcements[
-       Math.floor(Math.random()*announcements.length)
-      ]
-     );
-    }
-   },5000);
-
-  }).catch(err=>{
-   status.textContent='Safari did not start audio. Tap the audio button again.';
-   console.error(err);
-  });
-
- }catch(err){
-  status.textContent='Could not initialize audio. Try tapping again.';
-  console.error(err);
- }
-}
-
-document.getElementById('soundBtn').addEventListener('click',()=>{
- if(!audioOn){
-  enableAudio();
- }else{
-  audioOn=false;
-
-  clearInterval(hoofLoop);
-  clearInterval(auctionLoop);
-
-  if(audioCtx)audioCtx.suspend();
-  if(window.speechSynthesis)speechSynthesis.cancel();
-
-  document.getElementById('soundBtn').textContent='ENABLE SALE AUDIO';
-  document.getElementById('soundBtn').classList.remove('active');
-
-  status.textContent='Sale audio is off';
- }
-});
-
-document.getElementById('volume').addEventListener('input',e=>{
- if(master)master.gain.value=Number(e.target.value);
-});
-
-/* SETTINGS */
-
-document.getElementById('speed').addEventListener('input',e=>{
- speed=Number(e.target.value);
-});
-
-document.getElementById('sens').addEventListener('input',e=>{
- sensitivity=Number(e.target.value);
-});
-
-document.getElementById('menuBtn').onclick=()=>{
- document.getElementById('settings').style.display='block';
-};
-
-document.getElementById('settingsClose').onclick=()=>{
- document.getElementById('settings').style.display='none';
-};
-
-/* ENTER BUILDING */
-
-document.getElementById('enterBtn').onclick=()=>{
- document.getElementById('modal').style.display='none';
- started=true;
- camera.position.set(0,1.7,25);
- yaw=0;
- updateCamera();
- status.textContent='Main Exhibition Hall · Explore the complex';
-};
-
-/* MAIN GAME LOOP */
-
 const clock=new THREE.Clock();
 
-function animate(){
- requestAnimationFrame(animate);
-
- const dt=Math.min(clock.getDelta(),.04);
- const t=clock.elapsedTime;
-
- if(started){
-  movement(dt);
-  updatePeople(dt,t);
-
-  const dist=Math.hypot(
-   camera.position.x,
-   camera.position.z-28
-  );
-
-  ringVolume=THREE.MathUtils.clamp(1-dist/42,.12,1);
-
-  if(crowd&&audioCtx){
-   const target=.018+.11*(1-dist/55);
-
-   crowd.gain.setTargetAtTime(
-    Math.max(.012,target),
-    audioCtx.currentTime,
-    .6
-   );
-  }
-
-  let area='Main Exhibition Hall';
-
-  if(camera.position.z>12&&Math.abs(camera.position.x)<20){
-   area='Main Sales Ring';
-  }else if(camera.position.z<0&&camera.position.x< -19){
-   area='Standardbred Arena';
-  }else if(camera.position.z<0&&Math.abs(camera.position.x)<19){
-   area='Other Equine Arena';
-  }else if(camera.position.z<0&&camera.position.x>19){
-   area='Consignor Stalls';
-  }
-
-  status.textContent=
-   area+' · '+(audioOn?'Audio on':'Audio off')+' · Press E near a horse';
- }
-
- renderer.render(scene,camera);
+function box(x,y,z,w,h,d,material,collision=true){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+m.position.set(x,y,z);
+m.castShadow=true;
+m.receiveShadow=true;
+scene.add(m);
+if(collision)colliders.push({x,z,w,d});
+return m;
+}
+function floor(x,z,w,d,material=mat.floor){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,.3,d),material);
+m.position.set(x,-.17,z);
+m.receiveShadow=true;
+scene.add(m);
+}
+function beam(x,y,z,w,h,d,material=mat.metal){
+return box(x,y,z,w,h,d,material,false);
+}
+function makeSign(text,x,y,z,width=8){
+const c=document.createElement('canvas');
+c.width=1024;c.height=180;
+const ctx=c.getContext('2d');
+ctx.fillStyle='#202a30';ctx.fillRect(0,0,1024,180);
+ctx.fillStyle='#c49b59';ctx.fillRect(0,0,1024,9);
+ctx.fillStyle='white';
+ctx.font='bold 62px Arial';
+ctx.textAlign='center';
+ctx.fillText(text,512,115);
+const texture=new THREE.CanvasTexture(c);
+const m=new THREE.Mesh(new THREE.PlaneGeometry(width,1.5),new THREE.MeshBasicMaterial({map:texture}));
+m.position.set(x,y,z);
+scene.add(m);
+return m;
 }
 
+// MAIN EXHIBITION BUILDING
+floor(0,0,110,110);
+box(0,7,-55,110,14,2,mat.wall);
+box(0,7,55,110,14,2,mat.wall);
+box(-55,7,0,2,14,110,mat.wall);
+box(55,7,0,2,14,110,mat.wall);
+
+// High ceiling and steel roof structure
+for(let z=-50;z<=50;z+=10){
+beam(0,14,z,108,.35,.35);
+beam(-53,14,z,.35,.35,.35);
+beam(53,14,z,.35,.35,.35);
+}
+for(let x=-50;x<=50;x+=10){
+beam(x,13.7,0,.3,.3,108);
+}
+
+// Industrial lights
+for(let x=-40;x<=40;x+=20){
+for(let z=-40;z<=40;z+=20){
+const light=new THREE.PointLight(0xffe5c5,55,34,2);
+light.position.set(x,11,z);
+scene.add(light);
+const fixture=new THREE.Mesh(
+new THREE.BoxGeometry(3,.2,.8),
+new THREE.MeshStandardMaterial({color:0xf5e7c5,emissive:0x65502e})
+);
+fixture.position.set(x,11.5,z);
+scene.add(fixture);
+}}
+
+// PARTITION WALLS WITH OPEN DOORWAYS
+function partitionX(x,z1,z2,doorZ,width=7){
+const a=doorZ-width/2,b=doorZ+width/2;
+if(a>z1)box(x,3.2,(z1+a)/2,.8,6,a-z1,mat.wall);
+if(z2>b)box(x,3.2,(b+z2)/2,.8,6,z2-b,mat.wall);
+}
+function partitionZ(z,x1,x2,doorX,width=8){
+const a=doorX-width/2,b=doorX+width/2;
+if(a>x1)box((x1+a)/2,3.2,z,a-x1,6,.8,mat.wall);
+if(x2>b)box((b+x2)/2,3.2,z,x2-b,6,.8,mat.wall);
+}
+
+// Connected sections and central corridors
+partitionZ(-20,-52,-8,-30,9);
+partitionZ(-20,8,52,30,9);
+partitionZ(20,-52,-8,-30,9);
+partitionZ(20,8,52,30,9);
+
+partitionX(-8,-20,20,0,8);
+partitionX(8,-20,20,0,8);
+
+// Additional internal section dividers
+partitionZ(-43,-52,52,0,9);
+partitionX(-35,-43,-20,-31,8);
+partitionX(35,-43,-20,-31,8);
+partitionX(-35,20,43,31,8);
+partitionX(35,20,43,31,8);
+
+// SALES RING AREA
+const ringFloor=new THREE.Mesh(
+new THREE.CylinderGeometry(12,12,.35,64),
+new THREE.MeshStandardMaterial({color:0x9d8869,roughness:1})
+);
+ringFloor.position.set(0,-.03,35);
+scene.add(ringFloor);
+
+// Circular metal ring rails
+for(const y of [1,2]){
+const rail=new THREE.Mesh(
+new THREE.TorusGeometry(11.5,.09,8,64),
+mat.metal
+);
+rail.rotation.x=Math.PI/2;
+rail.position.set(0,y,35);
+scene.add(rail);
+}
+for(let i=0;i<24;i++){
+const a=i/24*Math.PI*2;
+const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,2.2,8),mat.metal);
+post.position.set(Math.cos(a)*11.5,1,35+Math.sin(a)*11.5);
+scene.add(post);
+}
+makeSign('MAIN SALES RING',0,6,22,12);
+
+// Auctioneer platform
+box(0,.8,34,3,.6,2,mat.wood,false);
+box(0,1.45,34,2,.7,1.5,mat.wood,false);
+makeSign('AUCTIONEER',0,3.2,32,5);
+
+// Seating
+for(let row=0;row<5;row++){
+for(let x=-18;x<=18;x+=3){
+box(x,.4+row*.3,47+row*1.3,2.7,.35,1,mat.wood,false);
+}
+}
+
+// STALLS
+const sections=[
+{name:'PREFERRED EQUINE',x:-30,z:-31,count:6},
+{name:'HANOVER SHOE FARMS',x:-30,z:-8,count:6},
+{name:'CONCORD STUD FARM',x:-30,z:10,count:6},
+{name:'HUNTERTON SALES AGENCY',x:30,z:-31,count:6},
+{name:'PENINSULA FARM',x:30,z:-8,count:6},
+{name:'ALLIANCE BLOODSTOCK',x:30,z:10,count:6},
+{name:'SHAFFER EQUINE',x:0,z:-39,count:4},
+{name:'WEAVER STANDARDBRED FARM',x:0,z:0,count:4},
+{name:'COOL WINDS FARM',x:0,z:44,count:4}
+];
+
+function stall(x,z,num){
+const w=5.4,d=6.5;
+
+// Bedding inside stall
+floor(x,z,w,d,mat.bedding);
+
+// Solid back and side walls
+box(x,1.7,z-d/2,w,3.4,.25,mat.wood);
+box(x-w/2,1.7,z,.25,3.4,d,mat.wood);
+box(x+w/2,1.7,z,.25,3.4,d,mat.wood);
+
+// Full front gate barrier: prevents walking into the stall
+box(x,1.1,z+d/2,w,2.2,.25,mat.metal);
+
+// Gate bars
+for(let j=-2;j<=2;j++){
+beam(x+j*.9,1.1,z+d/2,.07,1.9,.1,mat.metal);
+}
+beam(x,2.15,z+d/2,w,.13,.15,mat.metal);
+
+// Stall plate
+const plate=box(x,2.65,z+d/2+.2,1.5,.65,.15,mat.dark,false);
+makeSign('STALL '+num,x,2.7,z+d/2+.3,1.2);
+}
+
+// HORSE MODEL
+function makeHorse(color){
+const g=new THREE.Group();
+
+function sphere(x,y,z,sx,sy,sz,material){
+const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),material);
+m.position.set(x,y,z);
+m.scale.set(sx,sy,sz);
+m.castShadow=true;
+m.receiveShadow=true;
+g.add(m);
+return m;
+}
+function limb(parent,a,b,r1,r2,material){
+const start=new THREE.Vector3(...a);
+const end=new THREE.Vector3(...b);
+const dir=new THREE.Vector3().subVectors(end,start);
+const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,dir.length(),12),material);
+m.position.copy(start).add(end).multiplyScalar(.5);
+m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+m.castShadow=true;
+parent.add(m);
+return m;
+}
+
+// Body and shoulders
+sphere(0,1.65,0,1.05,.55,.48,color);
+sphere(-.72,1.65,0,.48,.62,.48,color);
+sphere(.73,1.68,0,.55,.62,.5,color);
+
+// Neck
+const neck=sphere(-.85,2.2,0,.35,.9,.34,color);
+neck.rotation.z=-.3;
+
+// Head and muzzle
+sphere(-1.1,2.85,0,.28,.45,.27,color);
+sphere(-1.3,2.57,0,.24,.22,.24,color);
+sphere(-1.36,2.46,0,.2,.14,.2,mat.black);
+
+// Ears and eyes
+for(const side of [-1,1]){
+const ear=new THREE.Mesh(new THREE.ConeGeometry(.09,.35,8),color);
+ear.position.set(-1.04,3.28,side*.13);
+ear.rotation.z=-.15;
+g.add(ear);
+sphere(-1.18,2.91,side*.245,.055,.055,.035,mat.black);
+}
+
+// Mane and tail
+const mane=sphere(-.88,2.8,0,.14,.48,.35,mat.black);
+mane.rotation.z=-.3;
+const tail=sphere(1.2,1.75,0,.12,.62,.14,mat.black);
+tail.rotation.z=-.35;
+
+// Four legs
+const legs=[];
+const positions=[[-.7,.3],[-.7,-.3],[.7,.3],[.7,-.3]];
+for(const [x,z] of positions){
+const upper=new THREE.Group();
+upper.position.set(x,1.35,z);
+g.add(upper);
+limb(upper,[0,0,0],[.02,-.8,0],.15,.095,color);
+limb(upper,[.02,-.8,0],[.02,-1.25,0],.095,.065,mat.black);
+sphere(.02,-1.28,0,.14,.1,.12,mat.black);
+legs.push(upper);
+}
+g.userData.legs=legs;
+return g;
+}
+
+const names=[
+'Coastal Champion','Midnight Express','Golden Opportunity',
+'Pennsylvania Pride','Blue Ridge Star','Royal Hanover',
+'Victory Lane','Northern Legend','Classic Performer',
+'Diamond Valley','Storm Warning','Silver Standard',
+'Highland King','Autumn Glory','Meadowlands Dream',
+'Majestic Motion','Keystone Classic','Racing Heritage',
+'Country Gentleman','Perfect Timing','Grand Finale',
+'American Legacy','Royal Encounter','Sunset Boulevard'
+];
+const sires=['Always B Miki','Chapter Seven','Muscle Hill','Walner','Cantab Hall','Somebeachsomewhere'];
+const dams=['Coastal Beauty','Midnight Rose','Golden Girl','Blue Horizon','Royal Lady','Autumn Sky'];
+const coats=[mat.bay,mat.chestnut,mat.brown,mat.gray];
+
+let horseIndex=0;
+let hipNumber=101;
+
+function addHorse(x,z,section){
+const horse=makeHorse(coats[horseIndex%coats.length]);
+horse.position.set(x,0,z);
+horse.rotation.y=Math.PI/2;
+scene.add(horse);
+
+const hip=hipNumber++;
+const name=names[horseIndex%names.length];
+
+horses.push({
+mesh:horse,
+hip,
+name,
+sire:sires[horseIndex%sires.length],
+dam:dams[horseIndex%dams.length],
+section,
+price:25000+(horseIndex*3750)%60000,
+phase:Math.random()*6
+});
+
+// Large visible hip number sign on stall front
+const c=document.createElement('canvas');
+c.width=512;c.height=256;
+const ctx=c.getContext('2d');
+ctx.fillStyle='#f2e8d2';
+ctx.fillRect(0,0,512,256);
+ctx.fillStyle='#171717';
+ctx.font='bold 105px Arial';
+ctx.textAlign='center';
+ctx.fillText('HIP #'+hip,256,155);
+const texture=new THREE.CanvasTexture(c);
+const tag=new THREE.Mesh(
+new THREE.PlaneGeometry(2.2,1.1),
+new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide})
+);
+tag.position.set(x,2,z+3.4);
+scene.add(tag);
+
+horseIndex++;
+}
+
+// Position stall rows
+sections.forEach((s,index)=>{
+makeSign(s.name,s.x,5,s.z-5,Math.min(14,s.name.length*.55));
+for(let i=0;i<s.count;i++){
+let x=s.x+(i%3-1)*6;
+let z=s.z+Math.floor(i/3)*8;
+if(index>=6){
+x=s.x+(i%2===0?-3:3);
+z=s.z+Math.floor(i/2)*8;
+}
+stall(x,z,index*10+i+1);
+addHorse(x,z,s.name);
+}
+});
+
+// Ring horse
+addHorse(-3,35,'Main Sales Ring');
+
+// PEOPLE
+function makePerson(x,z){
+const g=new THREE.Group();
+const colors=[0x394c61,0x675044,0x394c3e,0x7a7770];
+const shirt=new THREE.MeshStandardMaterial({color:colors[Math.floor(Math.random()*colors.length)]});
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.85,10),shirt);
+body.position.y=1.05;
+g.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:0xc89d7b}));
+head.position.y=1.62;
+g.add(head);
+const legs=[];
+for(const side of [-1,1]){
+const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.75,8),mat.dark);
+leg.position.set(side*.12,.4,0);
+g.add(leg);
+legs.push(leg);
+}
+g.position.set(x,0,z);
+scene.add(g);
+people.push({mesh:g,legs,phase:Math.random()*6,direction:Math.random()*6,timer:Math.random()*5,speed:.25+Math.random()*.35});
+}
+for(let i=0;i<35;i++){
+makePerson((Math.random()-.5)*75,(Math.random()-.5)*75);
+}
+
+// COLLISION DETECTION
+function blocked(x,z){
+const radius=.65;
+if(x<-52||x>52||z<-52||z>52)return true;
+for(const c of colliders){
+if(x>c.x-c.w/2-radius&&x<c.x+c.w/2+radius&&
+z>c.z-c.d/2-radius&&z<c.z+c.d/2+radius)return true;
+}
+return false;
+}
+
+// PLAYER MOVEMENT
+let yaw=0,pitch=0;
+const keys={};
+let moveX=0,moveY=0;
+let speed=5,sensitivity=5;
+let pointerDown=false,lastX=0,lastY=0;
+
+addEventListener('keydown',e=>{
+keys[e.key.toLowerCase()]=true;
+if(e.key.toLowerCase()==='e')inspectNearest();
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+pointerDown=true;
+lastX=e.clientX;
+lastY=e.clientY;
+});
+addEventListener('pointerup',()=>pointerDown=false);
+addEventListener('pointermove',e=>{
+if(!pointerDown)return;
+const dx=e.clientX-lastX;
+const dy=e.clientY-lastY;
+yaw-=dx*.004*sensitivity/5;
+pitch-=dy*.003*sensitivity/5;
+pitch=THREE.MathUtils.clamp(pitch,-1.1,1.1);
+lastX=e.clientX;
+lastY=e.clientY;
+});
+
+// MOBILE JOYSTICK
+const joystick=document.getElementById('joystick');
+const stick=document.getElementById('stick');
+let joyActive=false;
+
+joystick.addEventListener('pointerdown',e=>{
+joyActive=true;
+joystick.setPointerCapture(e.pointerId);
+updateJoy(e);
+});
+joystick.addEventListener('pointermove',e=>{
+if(joyActive)updateJoy(e);
+});
+joystick.addEventListener('pointerup',resetJoy);
+joystick.addEventListener('pointercancel',resetJoy);
+
+function updateJoy(e){
+const r=joystick.getBoundingClientRect();
+let dx=e.clientX-(r.left+r.width/2);
+let dy=e.clientY-(r.top+r.height/2);
+const len=Math.hypot(dx,dy);
+if(len>35){dx=dx/len*35;dy=dy/len*35;}
+stick.style.transform=`translate(${dx}px,${dy}px)`;
+moveX=dx/35;
+moveY=-dy/35;
+}
+function resetJoy(){
+joyActive=false;
+moveX=0;
+moveY=0;
+stick.style.transform='';
+}
+
+// INSPECTION
+function inspectNearest(){
+let nearest=null;
+let distance=5;
+horses.forEach(h=>{
+const d=Math.hypot(camera.position.x-h.mesh.position.x,camera.position.z-h.mesh.position.z);
+if(d<distance){distance=d;nearest=h;}
+});
+if(!nearest)return;
+
+document.getElementById('horseName').textContent=nearest.name;
+document.getElementById('horseInfo').innerHTML=
+`<b>HIP NUMBER:</b> ${nearest.hip}<br>
+<b>Consignor:</b> ${nearest.section}<br>
+<b>Sire:</b> ${nearest.sire}<br>
+<b>Dam:</b> ${nearest.dam}<br>
+<b>Fictional estimate:</b> $${nearest.price.toLocaleString()}<br><br>
+<small>Fictional educational simulation data. Not an actual sale listing.</small>`;
+document.getElementById('inspect').style.display='block';
+}
+document.getElementById('closeInspect').onclick=()=>{
+document.getElementById('inspect').style.display='none';
+};
+renderer.domElement.addEventListener('dblclick',inspectNearest);
+
+// SETTINGS
+document.getElementById('settingsBtn').onclick=()=>{
+const s=document.getElementById('settings');
+s.style.display=s.style.display==='block'?'none':'block';
+};
+document.getElementById('closeSettings').onclick=()=>{
+document.getElementById('settings').style.display='none';
+};
+document.getElementById('speed').oninput=e=>speed=Number(e.target.value);
+document.getElementById('sensitivity').oninput=e=>sensitivity=Number(e.target.value);
+
+// AUDIO
+let audio=null;
+let masterGain=null;
+function startAudio(){
+if(audio)return;
+try{
+audio=new (window.AudioContext||window.webkitAudioContext)();
+masterGain=audio.createGain();
+masterGain.gain.value=.025;
+masterGain.connect(audio.destination);
+const oscillator=audio.createOscillator();
+oscillator.type='sine';
+oscillator.frequency.value=85;
+const volume=audio.createGain();
+volume.gain.value=.12;
+oscillator.connect(volume);
+volume.connect(masterGain);
+oscillator.start();
+}catch(e){}
+}
+document.getElementById('sound').onchange=e=>{
+if(!masterGain&&e.target.checked)startAudio();
+if(masterGain)masterGain.gain.value=e.target.checked?.025:0;
+};
+document.getElementById('start').onclick=()=>{
+document.getElementById('intro').style.display='none';
+startAudio();
+if(audio)audio.resume();
+};
+
+// MAIN LOOP
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),.05);
+
+let forward=0,side=0;
+if(keys.w||keys.arrowup)forward++;
+if(keys.s||keys.arrowdown)forward--;
+if(keys.a||keys.arrowleft)side--;
+if(keys.d||keys.arrowright)side++;
+forward+=moveY;
+side+=moveX;
+
+const length=Math.hypot(forward,side);
+if(length>1){forward/=length;side/=length;}
+
+const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
+const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
+
+const nx=camera.position.x+dx;
+const nz=camera.position.z+dz;
+
+if(!blocked(nx,camera.position.z))camera.position.x=nx;
+if(!blocked(camera.position.x,nz))camera.position.z=nz;
+
+camera.position.y=1.7;
+camera.rotation.order='YXZ';
+camera.rotation.y=yaw;
+camera.rotation.x=pitch;
+
+// Horse movement
+horses.forEach(h=>{
+h.phase+=dt*1.5;
+h.mesh.userData.legs.forEach((leg,i)=>{
+leg.rotation.x=Math.sin(h.phase+i*Math.PI/2)*.08;
+});
+});
+
+// Visitors walking around
+people.forEach(p=>{
+p.timer-=dt;
+if(p.timer<=0){
+p.direction+=(Math.random()-.5)*2;
+p.timer=2+Math.random()*5;
+}
+const nx=p.mesh.position.x+Math.sin(p.direction)*p.speed*dt;
+const nz=p.mesh.position.z+Math.cos(p.direction)*p.speed*dt;
+if(!blocked(nx,nz)){
+p.mesh.position.x=nx;
+p.mesh.position.z=nz;
+}else{
+p.direction+=Math.PI*.7;
+}
+p.mesh.rotation.y=p.direction;
+p.phase+=dt*5;
+p.legs.forEach((leg,i)=>{
+leg.rotation.x=Math.sin(p.phase+i*Math.PI)*.3;
+});
+});
+
+renderer.render(scene,camera);
+}
 animate();
 
 addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
 });
-
 </script>
 </body>
 </html>
