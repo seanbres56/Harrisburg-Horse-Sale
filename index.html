@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Harrisburg Horse Sale Simulator</title>
 <style>
 *{box-sizing:border-box}
@@ -67,7 +67,6 @@ scene.background=new THREE.Color(0x9ba5aa);
 scene.fog=new THREE.Fog(0x9ba5aa,100,260);
 
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
-
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -79,7 +78,6 @@ renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xe8edf0,0x51483c,2));
-
 const sun=new THREE.DirectionalLight(0xffe4bd,2);
 sun.position.set(-45,90,35);
 sun.castShadow=true;
@@ -102,7 +100,6 @@ const mat={
  gold:new THREE.MeshStandardMaterial({color:0xc6a66d,metalness:.4}),
  bedding:new THREE.MeshStandardMaterial({color:0x9a876c,roughness:1})
 };
-
 const colliders=[];
 const horses=[];
 const halls=[];
@@ -113,26 +110,16 @@ function addBox(w,h,d,x,y,z,material,solid=true){
  m.castShadow=true;
  m.receiveShadow=true;
  scene.add(m);
- if(solid){
-  colliders.push({
-   minX:x-w/2,maxX:x+w/2,
-   minZ:z-d/2,maxZ:z+d/2
-  });
- }
+ if(solid)colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
  return m;
 }
-
 function addFloor(w,d,x,z,material=mat.concrete){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.2,d),material);
  m.position.set(x,-.1,z);
  m.receiveShadow=true;
  scene.add(m);
 }
-
-function addRoof(w,d,x,z){
- addBox(w,.7,d,x,8,z,mat.roof,false);
-}
-
+function addRoof(w,d,x,z){addBox(w,.7,d,x,8,z,mat.roof,false)}
 function addLight(x,z){
  const p=new THREE.PointLight(0xffdfb0,48,23,2);
  p.position.set(x,6.8,z);
@@ -140,37 +127,90 @@ function addLight(x,z){
  addBox(1.4,.12,.4,x,7.25,z,mat.metal,false);
 }
 
-function addText(text,x,y,z,width=9){
+/* TEXTURE SIGNS */
+function makeTextTexture(text,big=false){
  const c=document.createElement("canvas");
- c.width=1024;c.height=128;
+ c.width=big?1600:1024;
+ c.height=big?260:128;
  const ctx=c.getContext("2d");
  ctx.fillStyle="#15232b";
- ctx.fillRect(0,0,1024,128);
- ctx.fillStyle="#d8b879";
- ctx.font="bold 48px Arial";
+ ctx.fillRect(0,0,c.width,c.height);
+ ctx.strokeStyle="#c6a66d";
+ ctx.lineWidth=big?12:5;
+ ctx.strokeRect(12,12,c.width-24,c.height-24);
+ ctx.fillStyle="#e3c58e";
  ctx.textAlign="center";
  ctx.textBaseline="middle";
- ctx.fillText(text,512,64);
- const tex=new THREE.CanvasTexture(c);
- tex.colorSpace=THREE.SRGBColorSpace;
+ ctx.font=big?"bold 92px Arial":"bold 48px Arial";
+ let label=text;
+ if(big){
+  while(ctx.measureText(label).width>c.width-100){
+   ctx.font="bold 78px Arial";
+   if(ctx.measureText(label).width<=c.width-100)break;
+   ctx.font="bold 65px Arial";
+   break;
+  }
+ }
+ ctx.fillText(label,c.width/2,c.height/2);
+ const texture=new THREE.CanvasTexture(c);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ return texture;
+}
+function addText(text,x,y,z,width=9){
  const m=new THREE.Mesh(
   new THREE.PlaneGeometry(width,1.2),
-  new THREE.MeshBasicMaterial({map:tex})
+  new THREE.MeshBasicMaterial({map:makeTextTexture(text),side:THREE.DoubleSide})
  );
  m.position.set(x,y,z);
  scene.add(m);
+ return m;
+}
+
+/* LARGE SUSPENDED CONSIGNOR SIGNS */
+function addHangingConsignorSign(name,cx,cz){
+ const signZ=cz-13.9;
+ const signY=5.65;
+
+ // Large solid signboard.
+ addBox(15,2.25,.45,cx,signY,signZ,mat.sign,false);
+
+ // Gold trim around the sign.
+ addBox(15.1,.09,.5,cx,signY+1.12,signZ,mat.gold,false);
+ addBox(15.1,.09,.5,cx,signY-1.12,signZ,mat.gold,false);
+ addBox(.09,2.25,.5,cx-7.5,signY,signZ,mat.gold,false);
+ addBox(.09,2.25,.5,cx+7.5,signY,signZ,mat.gold,false);
+
+ // Four heavy metal suspension rods reaching the ceiling.
+ for(const dx of [-6,6]){
+  for(const dz of [-.12,.12]){
+   addBox(.16,2.0,.16,cx+dx,6.95,signZ+dz,mat.metal,false);
+  }
+ }
+
+ // Sign lettering on both sides so it can be read from either direction.
+ const texture=makeTextTexture(name.toUpperCase(),true);
+ const front=new THREE.Mesh(
+  new THREE.PlaneGeometry(14.3,1.85),
+  new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide})
+ );
+ front.position.set(cx,signY,signZ+.24);
+ scene.add(front);
+
+ // Small spotlights aimed at the sign.
+ for(const dx of [-5,0,5]){
+  const light=new THREE.PointLight(0xffd99a,12,12);
+  light.position.set(cx+dx,7.65,signZ);
+  scene.add(light);
+ }
 }
 
 /* WALLS WITH DOOR OPENINGS */
 function wallX(cx,z){
- // Wall runs horizontally along X, with a centered 9-unit doorway.
  const side=(36-9)/2;
  addBox(side,7,.7,cx-(9+side)/2,3.5,z,mat.wall,true);
  addBox(side,7,.7,cx+(9+side)/2,3.5,z,mat.wall,true);
 }
-
 function wallZ(x,cz){
- // Wall runs along Z, with a centered 9-unit doorway.
  const side=(30-9)/2;
  addBox(.7,7,side,x,3.5,cz-(9+side)/2,mat.wall,true);
  addBox(.7,7,side,x,3.5,cz+(9+side)/2,mat.wall,true);
@@ -188,7 +228,6 @@ const names=[
  ["Weaver's Legacy","Standard Bearer","Country Roads","Majestic King","Silver Lining","Fast Forward"],
  ["Cool Winds","Winter Harbor","Breeze Runner","Frosted Gold","Northern Breeze","Snowfall"]
 ];
-
 const consignors=[
  "Preferred Equine",
  "Hanover Shoe Farms",
@@ -200,7 +239,6 @@ const consignors=[
  "Weaver Standardbred Farm",
  "Cool Winds Farm"
 ];
-
 const coatColors=[0x70432e,0x3b2922,0x8a623e,0x4b3028,0x9a744d,0x2d2927,0x76513c];
 
 /* HORSE MODEL */
@@ -213,29 +251,23 @@ function sphere(parent,material,x,y,z,sx,sy,sz){
  parent.add(m);
  return m;
 }
-
 function makeHorse(x,z,side,data){
  const g=new THREE.Group();
  g.position.set(x,0,z);
-
  const coat=new THREE.MeshStandardMaterial({color:data.color,roughness:.87});
  const dark=new THREE.MeshStandardMaterial({color:0x251b17});
  const hoof=new THREE.MeshStandardMaterial({color:0x252321});
  const eye=new THREE.MeshStandardMaterial({color:0x080706});
-
  const dir=side;
 
  sphere(g,coat,0,1.55,0,1.55,.65,.52);
  sphere(g,coat,dir*.95,1.55,0,.62,.69,.54);
  sphere(g,coat,-dir*1.05,1.58,0,.69,.7,.55);
-
  const neck=sphere(g,coat,dir*1.35,2.1,0,.43,1.0,.38);
  neck.rotation.z=-dir*.35;
-
  const head=sphere(g,coat,dir*1.95,2.75,0,.34,.58,.28);
  head.rotation.z=-dir*.28;
  sphere(g,coat,dir*2.2,2.43,0,.28,.23,.23);
-
  sphere(g,dark,dir*1.48,2.77,0,.24,.65,.26);
 
  for(const s of [-1,1]){
@@ -243,50 +275,36 @@ function makeHorse(x,z,side,data){
   ear.rotation.z=-dir*.2;
   sphere(g,eye,dir*2.13,2.88,s*.25,.05,.05,.04);
  }
-
  const legs=[[-1,-.3],[-.9,.3],[.95,-.3],[1.1,.3]];
  for(const [lx,lz] of legs){
   sphere(g,coat,lx,.92,lz,.18,.68,.17);
   sphere(g,coat,lx,.37,lz,.12,.43,.12);
   sphere(g,hoof,lx,.1,lz,.17,.12,.16);
  }
-
  const tail=sphere(g,dark,-dir*1.75,1.4,0,.17,.65,.17);
  tail.rotation.z=dir*.55;
-
  scene.add(g);
  horses.push(g);
  return g;
 }
 
-/* STALLS
-   Stalls run down the left and right sides.
-   The center aisle stays clear. */
+/* STALLS */
 function makeStall(cx,cz,side,hallIndex,stallIndex){
  const stallX=cx+side*12;
  const stallZ=cz+(stallIndex-1)*9;
  const frontX=cx+side*8;
  const backX=cx+side*16;
 
- // Bedding.
- const bedding=new THREE.Mesh(
-  new THREE.BoxGeometry(7.8,.08,8.4),mat.bedding
- );
+ const bedding=new THREE.Mesh(new THREE.BoxGeometry(7.8,.08,8.4),mat.bedding);
  bedding.position.set(stallX,.04,stallZ);
  scene.add(bedding);
 
- // Back wall.
  addBox(.3,2,8.5,backX,1,stallZ,mat.wood,true);
-
- // Dividing walls between adjacent stalls.
  addBox(8,2,.25,stallX,1,stallZ-4.25,mat.wood,true);
  addBox(8,2,.25,stallX,1,stallZ+4.25,mat.wood,true);
 
- // Front rails toward the center aisle.
  addBox(.2,.2,8,frontX,.6,stallZ,mat.rail,true);
  addBox(.2,.2,8,frontX,1.4,stallZ,mat.rail,true);
-
- // Front posts.
  addBox(.3,2,.3,frontX,1,stallZ-4,mat.metal,true);
  addBox(.3,2,.3,frontX,1,stallZ+4,mat.metal,true);
 
@@ -294,17 +312,16 @@ function makeStall(cx,cz,side,hallIndex,stallIndex){
  addBox(.15,.65,1.8,frontX+side*.1,2.1,stallZ,mat.sign,false);
  addText("HIP #"+hip,frontX+side*.2,2.1,stallZ,1.6);
 
- const horseName=names[hallIndex][(stallIndex-1)*1+(side===1?3:0)] || names[hallIndex][stallIndex-1];
+ const horseName=names[hallIndex][(stallIndex-1)+(side===1?3:0)]||names[hallIndex][stallIndex-1];
  const data={
   name:horseName,
   color:coatColors[(hallIndex+stallIndex+(side===1?2:0))%coatColors.length],
   hip,
-  breed:hallIndex%3===0?"Standardbred":"Standardbred",
+  breed:"Standardbred",
   age:2+((hallIndex+stallIndex)%5),
   sex:["Gelding","Colt","Filly","Mare"][(hallIndex+stallIndex)%4],
   consignor:consignors[hallIndex]
  };
-
  const horse=makeHorse(stallX,stallZ,side===-1?1:-1,data);
  horse.userData=data;
 }
@@ -320,40 +337,29 @@ function makeHall(cx,cz,index){
  addFloor(36,30,cx,cz);
  addRoof(36,30,cx,cz);
 
- // Four walls, each with a central opening.
  wallX(cx,cz-15);
  wallX(cx,cz+15);
  wallZ(cx-18,cz);
  wallZ(cx+18,cz);
 
- // Roof supports.
  for(let x=cx-15;x<=cx+15;x+=10){
   addBox(.3,7,.3,x,3.5,cz-14,mat.metal,false);
   addBox(.3,7,.3,x,3.5,cz+14,mat.metal,false);
  }
 
- // Center aisle floor.
  addFloor(11,29,cx,cz,new THREE.MeshStandardMaterial({color:0x696d6c,roughness:1}));
 
- // Hall sign.
- addBox(12,1.5,.3,cx,6,cz-14.6,mat.sign,false);
- addText(consignors[index].toUpperCase(),cx,6,cz-14.4,11);
+ // NEW: large overhead hanging consignor sign.
+ addHangingConsignorSign(consignors[index],cx,cz);
 
- // Three stalls on each side.
  for(let side of [-1,1]){
-  for(let i=0;i<3;i++){
-   makeStall(cx,cz,side,index,i);
-  }
+  for(let i=0;i<3;i++)makeStall(cx,cz,side,index,i);
  }
 
  for(let x=cx-12;x<=cx+12;x+=12)addLight(x,cz);
-
  halls.push({name:consignors[index],x:cx,z:cz});
 }
-
-for(let i=0;i<positions.length;i++){
- makeHall(positions[i][0],positions[i][1],i);
-}
+for(let i=0;i<positions.length;i++)makeHall(positions[i][0],positions[i][1],i);
 
 /* CONNECTING CORRIDORS */
 for(const z of [-21,21]){
@@ -372,20 +378,17 @@ addFloor(28,18,0,-67);
 addRoof(28,18,0,-67);
 addFloor(12,16,0,-52);
 addRoof(12,16,0,-52);
-
 addBox(18,2,.4,0,5.8,-75,mat.sign,false);
 addText("MAIN ENTRANCE",0,5.8,-74.7,14);
 
 addBox(7,1.3,2,0,.65,-66,mat.wood,true);
 addBox(7,.15,2.1,0,1.35,-66,mat.gold,false);
 
-// Exterior walls.
 addBox(.8,8,60,-72,4,-42,mat.wall,true);
 addBox(.8,8,60,72,4,-42,mat.wall,true);
 addBox(145,8,.8,0,4,88,mat.wall,true);
 addBox(145,8,.8,0,4,-88,mat.wall,true);
 
-// Entrance corridor side walls.
 addBox(.5,7,18,-6,3.5,-67,mat.wall,true);
 addBox(.5,7,18,6,3.5,-67,mat.wall,true);
 
@@ -398,30 +401,21 @@ function circleRect(x,z,r,b){
  const dx=x-px,dz=z-pz;
  return dx*dx+dz*dz<r*r;
 }
-
 function blocked(x,z){
- for(const b of colliders){
-  if(circleRect(x,z,player.radius,b))return true;
- }
-
+ for(const b of colliders)if(circleRect(x,z,player.radius,b))return true;
  for(const h of horses){
-  const dx=x-h.position.x;
-  const dz=z-h.position.z;
+  const dx=x-h.position.x,dz=z-h.position.z;
   if(dx*dx+dz*dz<2.15*2.15)return true;
  }
  return false;
 }
-
 function move(dx,dz){
- // Small substeps prevent walking through thin barriers.
  const distance=Math.hypot(dx,dz);
  const steps=Math.max(1,Math.ceil(distance/.2));
  for(let i=0;i<steps;i++){
-  const sx=dx/steps;
-  const sz=dz/steps;
+  const sx=dx/steps,sz=dz/steps;
   if(!blocked(player.x+sx,player.z))player.x+=sx;
   if(!blocked(player.x,player.z+sz))player.z+=sz;
- }
 }
 
 /* KEYBOARD */
@@ -437,7 +431,6 @@ const joy=document.getElementById("joystick");
 const stick=document.getElementById("stick");
 let joystick={x:0,y:0};
 let joyId=null;
-
 function joystickMove(e){
  const r=joy.getBoundingClientRect();
  let dx=e.clientX-(r.left+r.width/2);
@@ -448,7 +441,6 @@ function joystickMove(e){
  joystick.y=dy/35;
  stick.style.transform=`translate(${dx}px,${dy}px)`;
 }
-
 joy.addEventListener("pointerdown",e=>{
  joyId=e.pointerId;
  joy.setPointerCapture(e.pointerId);
@@ -468,7 +460,6 @@ joy.addEventListener("pointercancel",resetJoy);
 /* LOOK CONTROL */
 const look=document.getElementById("look");
 let lookId=null,lastX=0;
-
 look.addEventListener("pointerdown",e=>{
  lookId=e.pointerId;
  lastX=e.clientX;
@@ -486,10 +477,7 @@ look.addEventListener("pointercancel",()=>lookId=null);
 /* MOUSE LOOK */
 let dragging=false,mouseX=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse"){
-  dragging=true;
-  mouseX=e.clientX;
- }
+ if(e.pointerType==="mouse"){dragging=true;mouseX=e.clientX}
 });
 window.addEventListener("pointerup",()=>dragging=false);
 window.addEventListener("pointermove",e=>{
@@ -537,19 +525,13 @@ function currentLocation(){
 
 /* GAME LOOP */
 const clock=new THREE.Clock();
-
 function update(dt){
  if(panel.style.display==="flex")return;
 
- const forward=
-  (keys.w||keys.arrowup?1:0)-
-  (keys.s||keys.arrowdown?1:0)-
-  joystick.y;
-
- const side=
-  (keys.d||keys.arrowright?1:0)-
-  (keys.a||keys.arrowleft?1:0)+
-  joystick.x;
+ const forward=(keys.w||keys.arrowup?1:0)-
+  (keys.s||keys.arrowdown?1:0)-joystick.y;
+ const side=(keys.d||keys.arrowright?1:0)-
+  (keys.a||keys.arrowleft?1:0)+joystick.x;
 
  const length=Math.hypot(forward,side);
  if(length>.01){
@@ -577,7 +559,8 @@ function update(dt){
  }
 
  document.getElementById("location").textContent=currentLocation();
- document.getElementById("status").textContent=nearby?"Horse available for inspection":"Explore the complex";
+ document.getElementById("status").textContent=nearby?
+  "Horse available for inspection":"Explore the complex";
 
  const desired=new THREE.Vector3(
   player.x-Math.sin(player.yaw)*8,
@@ -587,7 +570,6 @@ function update(dt){
  camera.position.lerp(desired,Math.min(1,dt*5));
  camera.lookAt(player.x,1.8,player.z);
 }
-
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
@@ -604,6 +586,8 @@ window.addEventListener("resize",()=>{
 </script>
 </body>
 </html>
+
+
 
 
 
