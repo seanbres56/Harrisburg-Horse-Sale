@@ -7,77 +7,68 @@
 <title>Harrisburg Horse Sale Simulator</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#111;font-family:Arial,sans-serif;color:white}
+body{margin:0;overflow:hidden;background:#252a2d;color:white;font-family:Arial,sans-serif}
 canvas{display:block}
-#hud{position:fixed;top:12px;left:12px;z-index:5;background:#101820dd;padding:12px 16px;border:1px solid #ffffff33;border-radius:8px;font-size:13px}
-#hud strong{font-size:16px;letter-spacing:1px}
-#location{color:#d8b878;margin-top:5px}
-#help{position:fixed;top:12px;right:12px;background:#101820dd;padding:10px;border-radius:8px;font-size:12px;max-width:180px;line-height:1.6}
-#prompt{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#17242e;padding:12px 20px;border:1px solid #c8a66a;border-radius:8px;display:none;z-index:8;text-align:center;white-space:nowrap}
-#inspect{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#c5a36b;color:#17202a;padding:14px 25px;border:0;border-radius:8px;font-weight:bold;display:none;z-index:10}
-#panel{position:fixed;inset:0;background:#071019ee;z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
-#panelContent{width:min(430px,100%);background:#1c2933;border:1px solid #c8a66a;border-radius:12px;padding:24px;text-align:center}
-#panelContent h2{color:#d9b879;margin-top:0}
-#panelContent button{background:#c8a66a;color:#18212a;border:0;padding:12px 25px;border-radius:6px;font-weight:bold;margin-top:15px}
-#joystick{position:fixed;bottom:22px;left:22px;width:112px;height:112px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff55;z-index:10;touch-action:none}
-#stick{position:absolute;left:30px;top:30px;width:48px;height:48px;border-radius:50%;background:#d3b47a;border:2px solid #fff}
-#mobileLook{position:fixed;bottom:22px;right:22px;width:112px;height:112px;border-radius:50%;background:#ffffff15;border:2px solid #ffffff44;z-index:9;touch-action:none}
-#mobileLook:after{content:"LOOK";position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:#fff9}
-@media(hover:hover) and (pointer:fine){#joystick,#mobileLook{display:none}}
+#hud{position:fixed;top:12px;left:12px;z-index:5;background:#101820e8;padding:12px 15px;border-radius:7px;border:1px solid #a58a5e}
+#hud strong{font-size:15px;letter-spacing:1px}
+#location{margin-top:6px;color:#d9b879;font-size:13px}
+#status{font-size:11px;margin-top:5px;color:#ddd}
+#help{position:fixed;top:12px;right:12px;background:#101820dd;padding:10px;border-radius:7px;font-size:11px;line-height:1.7;z-index:5}
+#prompt{position:fixed;bottom:145px;left:50%;transform:translateX(-50%);background:#15232b;border:1px solid #c6a66d;padding:10px 16px;border-radius:7px;display:none;z-index:8;font-size:13px;text-align:center}
+#inspect{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#c6a66d;color:#17232b;border:0;border-radius:7px;padding:13px 23px;font-weight:bold;display:none;z-index:10}
+#panel{position:fixed;inset:0;background:#071019ed;z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+#panelContent{width:min(420px,100%);background:#1c2933;border:1px solid #c6a66d;border-radius:12px;padding:24px;text-align:center}
+#panelContent h2{color:#d9b879}
+#panelContent button{background:#c6a66d;color:#17232b;border:0;padding:12px 25px;border-radius:6px;font-weight:bold}
+#joystick{position:fixed;bottom:20px;left:20px;width:112px;height:112px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff55;z-index:10;touch-action:none}
+#stick{position:absolute;left:30px;top:30px;width:48px;height:48px;border-radius:50%;background:#c6a66d;border:2px solid white}
+#look{position:fixed;bottom:20px;right:20px;width:112px;height:112px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff55;z-index:10;touch-action:none;display:grid;place-items:center;font-size:11px}
+@media(hover:hover) and (pointer:fine){#joystick,#look{display:none}}
 </style>
 </head>
 <body>
-
 <div id="hud">
 <strong>HARRISBURG HORSE SALE</strong>
 <div id="location">Main Entrance</div>
 <div id="status">Explore the complex</div>
 </div>
-
 <div id="help">
-<strong>CONTROLS</strong><br>
-WASD / Arrow Keys: Move<br>
-Mouse drag: Look around<br>
-Mobile: Joystick to move<br>
-Walk up to a stall to inspect
+<b>CONTROLS</b><br>
+WASD / Arrow keys: Move<br>
+Mouse drag: Look<br>
+Mobile: Left joystick to move<br>
+Mobile: Right circle to look<br>
+Walk near a stall to inspect
 </div>
-
-<div id="prompt">Horse available for inspection</div>
+<div id="prompt"></div>
 <button id="inspect">INSPECT HORSE</button>
-
 <div id="panel">
  <div id="panelContent">
-  <h2 id="horseName">Horse Name</h2>
+  <h2 id="horseName"></h2>
   <p id="horseDetails"></p>
   <p id="horseConsignor"></p>
-  <p id="horseDescription">View this horse in its stall.</p>
+  <p id="horseDescription"></p>
   <button onclick="closeInspection()">CLOSE</button>
  </div>
 </div>
-
 <div id="joystick"><div id="stick"></div></div>
-<div id="mobileLook"></div>
+<div id="look">LOOK</div>
 
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 
 <script type="module">
 import * as THREE from "three";
 
-/* ---------------- SCENE ---------------- */
+/* SCENE */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9ba5aa);
+scene.fog=new THREE.Fog(0x9ba5aa,100,260);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9aa4aa);
-scene.fog = new THREE.Fog(0x9aa4aa,100,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
 
-const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
-
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
@@ -87,10 +78,10 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe1e8ee,0x53504a,2));
+scene.add(new THREE.HemisphereLight(0xe8edf0,0x51483c,2));
 
-const sun=new THREE.DirectionalLight(0xffe4bd,2.2);
-sun.position.set(-50,90,40);
+const sun=new THREE.DirectionalLight(0xffe4bd,2);
+sun.position.set(-45,90,35);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-130;
@@ -99,64 +90,106 @@ sun.shadow.camera.top=130;
 sun.shadow.camera.bottom=-130;
 scene.add(sun);
 
-const materials={
- concrete:new THREE.MeshStandardMaterial({color:0x777b7d,roughness:.95}),
- wall:new THREE.MeshStandardMaterial({color:0x92999c,roughness:.85}),
- roof:new THREE.MeshStandardMaterial({color:0x424b50,roughness:.85}),
- metal:new THREE.MeshStandardMaterial({color:0x30383d,metalness:.65,roughness:.55}),
- rail:new THREE.MeshStandardMaterial({color:0x574738,roughness:.8}),
- wood:new THREE.MeshStandardMaterial({color:0x765b40,roughness:.9}),
- sign:new THREE.MeshStandardMaterial({color:0x15232b,roughness:.8}),
- gold:new THREE.MeshStandardMaterial({color:0xc6a66d,metalness:.45,roughness:.5}),
- bedding:new THREE.MeshStandardMaterial({color:0x9a876c,roughness:1}),
+/* MATERIALS */
+const mat={
+ concrete:new THREE.MeshStandardMaterial({color:0x777a79,roughness:.95}),
+ wall:new THREE.MeshStandardMaterial({color:0x969c9e,roughness:.9}),
+ roof:new THREE.MeshStandardMaterial({color:0x41494e,roughness:.85}),
+ metal:new THREE.MeshStandardMaterial({color:0x333c41,metalness:.6,roughness:.55}),
+ wood:new THREE.MeshStandardMaterial({color:0x755a40,roughness:.9}),
+ rail:new THREE.MeshStandardMaterial({color:0x554536,roughness:.85}),
+ sign:new THREE.MeshStandardMaterial({color:0x15232b}),
+ gold:new THREE.MeshStandardMaterial({color:0xc6a66d,metalness:.4}),
+ bedding:new THREE.MeshStandardMaterial({color:0x9a876c,roughness:1})
 };
-
-/* ---------------- WORLD ---------------- */
 
 const colliders=[];
 const horses=[];
 const halls=[];
-const floorY=0;
 
-function box(w,h,d,mat,x,y,z,solid=true){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- mesh.position.set(x,y,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
- if(solid){
-  colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
- }
- return mesh;
-}
-
-function floor(w,d,x,z,mat=materials.concrete){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,.25,d),mat);
- m.position.set(x,-.13,z);
+function addBox(w,h,d,x,y,z,material,solid=true){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);
+ m.castShadow=true;
  m.receiveShadow=true;
  scene.add(m);
+ if(solid){
+  colliders.push({
+   minX:x-w/2,maxX:x+w/2,
+   minZ:z-d/2,maxZ:z+d/2
+  });
+ }
  return m;
 }
 
-function wallSegment(x,z,w,d,h=7){
- return box(w,h,d,materials.wall,x,h/2,z,true);
+function addFloor(w,d,x,z,material=mat.concrete){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.2,d),material);
+ m.position.set(x,-.1,z);
+ m.receiveShadow=true;
+ scene.add(m);
 }
 
-function roof(x,z,w,d){
- const r=box(w,.8,d,materials.roof,x,8,z,false);
- return r;
+function addRoof(w,d,x,z){
+ addBox(w,.7,d,x,8,z,mat.roof,false);
 }
 
-function light(x,z){
- const bulb=new THREE.PointLight(0xffdfb0,65,24,2);
- bulb.position.set(x,6.7,z);
- scene.add(bulb);
- const fixture=box(1.2,.15,.4,materials.metal,x,7.1,z,false);
+function addLight(x,z){
+ const p=new THREE.PointLight(0xffdfb0,48,23,2);
+ p.position.set(x,6.8,z);
+ scene.add(p);
+ addBox(1.4,.12,.4,x,7.25,z,mat.metal,false);
 }
 
-/* ---------------- HALLWAY SYSTEM ---------------- */
+function addText(text,x,y,z,width=9){
+ const c=document.createElement("canvas");
+ c.width=1024;c.height=128;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#15232b";
+ ctx.fillRect(0,0,1024,128);
+ ctx.fillStyle="#d8b879";
+ ctx.font="bold 48px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(text,512,64);
+ const tex=new THREE.CanvasTexture(c);
+ tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(
+  new THREE.PlaneGeometry(width,1.2),
+  new THREE.MeshBasicMaterial({map:tex})
+ );
+ m.position.set(x,y,z);
+ scene.add(m);
+}
 
-const hallNames=[
+/* WALLS WITH DOOR OPENINGS */
+function wallX(cx,z){
+ // Wall runs horizontally along X, with a centered 9-unit doorway.
+ const side=(36-9)/2;
+ addBox(side,7,.7,cx-(9+side)/2,3.5,z,mat.wall,true);
+ addBox(side,7,.7,cx+(9+side)/2,3.5,z,mat.wall,true);
+}
+
+function wallZ(x,cz){
+ // Wall runs along Z, with a centered 9-unit doorway.
+ const side=(30-9)/2;
+ addBox(.7,7,side,x,3.5,cz-(9+side)/2,mat.wall,true);
+ addBox(.7,7,side,x,3.5,cz+(9+side)/2,mat.wall,true);
+}
+
+/* HORSE NAMES */
+const names=[
+ ["Coastal Champion","Bayview's Legacy","Midnight Express","Golden Standard","Royal Invitation","Stormy Harbor"],
+ ["Northern Dynasty","Hanover's Promise","Classic Venture","Royal Hanover","Silver Tradition","Grand Champion"],
+ ["Concord's Pride","Victory Road","Majestic Motion","Golden Opportunity","Classic Edition","Northern Lights"],
+ ["Hunterton's Choice","Champion's Legacy","Fast Lane","Perfect Timing","High Society","Blue Horizon"],
+ ["Peninsula Prince","Ocean Breeze","Coastal Sunset","Harbor Lights","Golden Coast","Atlantic Dream"],
+ ["Alliance Champion","Power Play","Rising Legend","Elite Performer","Winning Colors","Noble Spirit"],
+ ["Shaffer's Choice","Mountain Legend","Royal Standard","Diamond Edition","Classic Crown","Perfect Harmony"],
+ ["Weaver's Legacy","Standard Bearer","Country Roads","Majestic King","Silver Lining","Fast Forward"],
+ ["Cool Winds","Winter Harbor","Breeze Runner","Frosted Gold","Northern Breeze","Snowfall"]
+];
+
+const consignors=[
  "Preferred Equine",
  "Hanover Shoe Farms",
  "Concord Stud Farm",
@@ -168,174 +201,11 @@ const hallNames=[
  "Cool Winds Farm"
 ];
 
-const hallPositions=[
- [-48,-42],[0,-42],[48,-42],
- [-48,0],[0,0],[48,0],
- [-48,42],[0,42],[48,42]
-];
+const coatColors=[0x70432e,0x3b2922,0x8a623e,0x4b3028,0x9a744d,0x2d2927,0x76513c];
 
-const HW=36,HD=30;
-const DOOR=9;
-
-function buildWallWithDoor(side,cx,cz){
- const halfW=HW/2,halfD=HD/2;
-
- if(side==="north"||side==="south"){
-  const z=cz+(side==="north"?-halfD:halfD);
-  const left=cx-DOOR/2;
-  const right=cx+DOOR/2;
-  wallSegment(cx-(HW-DOOR)/4,z,(HW-DOOR)/2,.7,7);
-  wallSegment(cx+(HW-DOOR)/4,z,(HW-DOOR)/2,.7,7);
- }else{
-  const x=cx+(side==="west"?-halfW:halfW);
-  wallSegment(x,cz-(HD-DOOR)/4,.7,(HD-DOOR)/2,7);
-  wallSegment(x,cz+(HD-DOOR)/4,.7,(HD-DOOR)/2,7);
- }
-}
-
-function makeHall(cx,cz,name,index){
- floor(HW,HD,cx,cz);
-
- // Walls with openings connecting the hallways.
- buildWallWithDoor("north",cx,cz);
- buildWallWithDoor("south",cx,cz);
- buildWallWithDoor("west",cx,cz);
- buildWallWithDoor("east",cx,cz);
-
- // Roof and structural beams.
- roof(cx,cz,HW,HD);
-
- for(let x=cx-15;x<=cx+15;x+=10){
-  box(.35,7,.35,materials.metal,x,3.5,cz-14,false);
-  box(.35,7,.35,materials.metal,x,3.5,cz+14,false);
- }
- for(let z=cz-12;z<=cz+12;z+=12){
-  box(35,.3,.35,materials.metal,cx,7.3,z,false);
- }
-
- // Hall sign above entrance.
- box(13,2,.35,materials.sign,cx,6.1,cz-14.3,false);
- addText(name.toUpperCase(),cx,6.1,cz-14.08,0xcdb47f);
-
- // Center aisle.
- const aisleMat=new THREE.MeshStandardMaterial({color:0x696d6c,roughness:1});
- floor(12,HD-1,cx,cz,aisleMat);
-
- // Stall rows.
- const stallXs=[cx-12,cx-4,cx+4,cx+12];
- let stallNumber=0;
-
- for(const side of [-1,1]){
-  for(const sx of stallXs){
-   stallNumber++;
-   const stallZ=cz+side*10.5;
-   makeStall(sx,stallZ,side,name,index,stallNumber);
-  }
- }
-
- // Lights.
- for(let x=cx-12;x<=cx+12;x+=12){
-  light(x,cz);
- }
-
- halls.push({name,cx,cz});
-}
-
-/* ---------------- STALLS ---------------- */
-
-function makeStall(x,z,side,consignor,hallIndex,stallNumber){
- const stallW=8;
- const stallD=8;
- const frontZ= z-side*4;
- const backZ=z+side*4;
-
- // Stall floor bedding.
- const bed=new THREE.Mesh(
-  new THREE.BoxGeometry(stallW-.25,.08,stallD-.25),
-  materials.bedding
- );
- bed.position.set(x,.04,z);
- scene.add(bed);
-
- // Back wall.
- box(stallW,.25,.35,materials.wood,x,1.4,backZ,true);
-
- // Side partitions.
- box(.25,2,stallD,materials.wood,x-stallW/2,1,z,true);
- box(.25,2,stallD,materials.wood,x+stallW/2,1,z,true);
-
- // Front rails.
- for(const y of [.55,1.35]){
-  box(stallW,.16,.22,materials.rail,x,y,frontZ,true);
- }
-
- // Stall front posts.
- for(const px of [x-stallW/2,x+stallW/2]){
-  box(.3,2.2,.3,materials.metal,px,1.1,frontZ,true);
- }
-
- // HIP number plate.
- box(1.6,.7,.15,materials.sign,x,2.1,frontZ,false);
- addText("HIP #"+(100+hallIndex*8+stallNumber),x,2.1,frontZ-.1,0xf0d8a2);
-
- // Horse details and identification.
- const horseData=getHorseData(hallIndex,stallNumber);
- const horse=makeHorse(x,z,side,horseData.color);
- horse.userData={
-  ...horseData,
-  consignor,
-  hip:100+hallIndex*8+stallNumber,
-  hallIndex
- };
- horses.push(horse);
-}
-
-/* ---------------- HORSE DATA ---------------- */
-
-const horseNames=[
- ["Coastal Champion","Bayview's Legacy","Midnight Express","Golden Standard",
-  "Royal Invitation","Stormy Harbor","Blue Ridge King","Evening Star"],
- ["Northern Dynasty","Hanover's Promise","Classic Venture","Royal Hanover",
-  "Silver Tradition","Grand Champion","Morning Glory","Iron Legacy"],
- ["Concord's Pride","Victory Road","Majestic Motion","Golden Opportunity",
-  "Classic Edition","Northern Lights","Dream Weaver","Royal Spirit"],
- ["Hunterton's Choice","Champion's Legacy","Fast Lane","Perfect Timing",
-  "High Society","Blue Horizon","Bold Decision","Winning Edge"],
- ["Peninsula Prince","Ocean Breeze","Coastal Sunset","Harbor Lights",
-  "Golden Coast","Atlantic Dream","Sea of Stars","Summer Promise"],
- ["Alliance Champion","Power Play","Rising Legend","Elite Performer",
-  "Winning Colors","Noble Spirit","Silver Medal","Grand Finale"],
- ["Shaffer's Choice","Mountain Legend","Royal Standard","Diamond Edition",
-  "Classic Crown","Perfect Harmony","Braveheart","True Promise"],
- ["Weaver's Legacy","Standard Bearer","Country Roads","Majestic King",
-  "Silver Lining","Fast Forward","Dream Catcher","Noble Venture"],
- ["Cool Winds","Winter Harbor","Breeze Runner","Frosted Gold",
-  "Northern Breeze","Snowfall","Cold Front","Ice Breaker"]
-];
-
-const colors=[
- 0x70432e,0x3b2922,0x8a623e,0x4b3028,
- 0x9a744d,0x2d2927,0x76513c,0x5d3d2d
-];
-
-function getHorseData(h,s){
- return {
-  name:horseNames[h][s-1],
-  color:colors[(h*3+s*2)%colors.length],
-  breed:["Standardbred","Standardbred","Thoroughbred","Standardbred"][((h+s)%4)],
-  age:2+((h+s)%6),
-  sex:["Gelding","Colt","Filly","Mare"][((h+s)%4)],
-  description:"Sale horse displayed for inspection."
- };
-}
-
-/* ---------------- 3D HORSE MODEL ---------------- */
-
-const sphereGeometry=new THREE.SphereGeometry(1,16,12);
-const cylinderGeometry=new THREE.CylinderGeometry(.09,.12,1,8);
-
-function ellipsoid(parent,mat,x,y,z,sx,sy,sz){
- const m=new THREE.Mesh(sphereGeometry,mat);
+/* HORSE MODEL */
+function sphere(parent,material,x,y,z,sx,sy,sz){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),material);
  m.position.set(x,y,z);
  m.scale.set(sx,sy,sz);
  m.castShadow=true;
@@ -344,374 +214,376 @@ function ellipsoid(parent,mat,x,y,z,sx,sy,sz){
  return m;
 }
 
-function makeHorse(x,z,side,color){
- const group=new THREE.Group();
- group.position.set(x,0,z);
+function makeHorse(x,z,side,data){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
 
- const coat=new THREE.MeshStandardMaterial({color,roughness:.85});
- const dark=new THREE.MeshStandardMaterial({color:0x211a17,roughness:.95});
- const hoof=new THREE.MeshStandardMaterial({color:0x292725,roughness:.9});
- const mane=new THREE.MeshStandardMaterial({color:0x241b17,roughness:1});
- const eye=new THREE.MeshStandardMaterial({color:0x090807});
+ const coat=new THREE.MeshStandardMaterial({color:data.color,roughness:.87});
+ const dark=new THREE.MeshStandardMaterial({color:0x251b17});
+ const hoof=new THREE.MeshStandardMaterial({color:0x252321});
+ const eye=new THREE.MeshStandardMaterial({color:0x080706});
 
- const direction=side===1?-1:1;
+ const dir=side;
 
- // Body.
- ellipsoid(group,coat,0,1.55,0,1.65,.68,.53);
+ sphere(g,coat,0,1.55,0,1.55,.65,.52);
+ sphere(g,coat,dir*.95,1.55,0,.62,.69,.54);
+ sphere(g,coat,-dir*1.05,1.58,0,.69,.7,.55);
 
- // Chest and hindquarters.
- ellipsoid(group,coat,direction*1.15,1.58,0,.65,.73,.57);
- ellipsoid(group,coat,-direction*1.2,1.6,0,.72,.72,.59);
+ const neck=sphere(g,coat,dir*1.35,2.1,0,.43,1.0,.38);
+ neck.rotation.z=-dir*.35;
 
- // Neck, rising toward the head.
- const neck=ellipsoid(group,coat,direction*1.45,2.15,0,.48,1.05,.39);
- neck.rotation.z=-direction*.34;
+ const head=sphere(g,coat,dir*1.95,2.75,0,.34,.58,.28);
+ head.rotation.z=-dir*.28;
+ sphere(g,coat,dir*2.2,2.43,0,.28,.23,.23);
 
- // Head.
- const head=ellipsoid(group,coat,direction*2.05,2.85,0,.37,.65,.3);
- head.rotation.z=-direction*.27;
+ sphere(g,dark,dir*1.48,2.77,0,.24,.65,.26);
 
- // Muzzle.
- ellipsoid(group,coat,direction*2.38,2.53,0,.28,.26,.25);
-
- // Ears.
  for(const s of [-1,1]){
-  const ear=ellipsoid(group,dark,direction*1.94,3.42,s*.17,.09,.28,.09);
-  ear.rotation.z=-direction*.2;
-  ellipsoid(group,eye,direction*2.17,2.98,s*.275,.055,.055,.04);
+  const ear=sphere(g,dark,dir*1.85,3.27,s*.15,.08,.26,.08);
+  ear.rotation.z=-dir*.2;
+  sphere(g,eye,dir*2.13,2.88,s*.25,.05,.05,.04);
  }
 
- // Mane.
- const maneShape=ellipsoid(group,mane,direction*1.58,2.75,0,.27,.75,.27);
- maneShape.rotation.z=-direction*.3;
-
- // Four legs.
- const legXs=[-1.15,-.95,1.05,1.28];
- const legZs=[-.32,.32,-.32,.32];
-
- for(let i=0;i<4;i++){
-  const lx=legXs[i];
-  const lz=legZs[i];
-
-  const upper=ellipsoid(group,coat,lx,.92,lz,.2,.72,.19);
-  upper.rotation.z=(i<2?-.04:.04);
-
-  const lower=ellipsoid(group,coat,lx+direction*.04,.38,lz,.13,.48,.13);
-
-  ellipsoid(group,hoof,lx+direction*.07,.12,lz,.18,.14,.17);
+ const legs=[[-1,-.3],[-.9,.3],[.95,-.3],[1.1,.3]];
+ for(const [lx,lz] of legs){
+  sphere(g,coat,lx,.92,lz,.18,.68,.17);
+  sphere(g,coat,lx,.37,lz,.12,.43,.12);
+  sphere(g,hoof,lx,.1,lz,.17,.12,.16);
  }
 
- // Tail.
- const tail=ellipsoid(group,mane,-direction*1.85,1.4,0,.2,.7,.19);
- tail.rotation.z=direction*.6;
+ const tail=sphere(g,dark,-dir*1.75,1.4,0,.17,.65,.17);
+ tail.rotation.z=dir*.55;
 
- // Mane ridge detail.
- for(let i=0;i<4;i++){
-  ellipsoid(group,mane,direction*(1.45+i*.16),2.9-i*.18,0,.25,.13,.24);
- }
-
- scene.add(group);
- group.userData.radius=1.25;
- return group;
+ scene.add(g);
+ horses.push(g);
+ return g;
 }
 
-/* ---------------- SIGN TEXT ---------------- */
+/* STALLS
+   Stalls run down the left and right sides.
+   The center aisle stays clear. */
+function makeStall(cx,cz,side,hallIndex,stallIndex){
+ const stallX=cx+side*12;
+ const stallZ=cz+(stallIndex-1)*9;
+ const frontX=cx+side*8;
+ const backX=cx+side*16;
 
-function addText(text,x,y,z,color=0xffffff){
- const canvas=document.createElement("canvas");
- canvas.width=1024;
- canvas.height=128;
- const ctx=canvas.getContext("2d");
- ctx.fillStyle="#15232b";
- ctx.fillRect(0,0,1024,128);
- ctx.fillStyle="#d8b879";
- ctx.font="bold 48px Arial";
- ctx.textAlign="center";
- ctx.textBaseline="middle";
- ctx.fillText(text,512,64);
- const texture=new THREE.CanvasTexture(canvas);
- texture.colorSpace=THREE.SRGBColorSpace;
- const material=new THREE.MeshBasicMaterial({map:texture,transparent:false});
- const plane=new THREE.Mesh(new THREE.PlaneGeometry(8,1),material);
- plane.position.set(x,y,z);
- scene.add(plane);
+ // Bedding.
+ const bedding=new THREE.Mesh(
+  new THREE.BoxGeometry(7.8,.08,8.4),mat.bedding
+ );
+ bedding.position.set(stallX,.04,stallZ);
+ scene.add(bedding);
+
+ // Back wall.
+ addBox(.3,2,8.5,backX,1,stallZ,mat.wood,true);
+
+ // Dividing walls between adjacent stalls.
+ addBox(8,2,.25,stallX,1,stallZ-4.25,mat.wood,true);
+ addBox(8,2,.25,stallX,1,stallZ+4.25,mat.wood,true);
+
+ // Front rails toward the center aisle.
+ addBox(.2,.2,8,frontX,.6,stallZ,mat.rail,true);
+ addBox(.2,.2,8,frontX,1.4,stallZ,mat.rail,true);
+
+ // Front posts.
+ addBox(.3,2,.3,frontX,1,stallZ-4,mat.metal,true);
+ addBox(.3,2,.3,frontX,1,stallZ+4,mat.metal,true);
+
+ const hip=101+hallIndex*6+(stallIndex-1)*2+(side===1?1:0);
+ addBox(.15,.65,1.8,frontX+side*.1,2.1,stallZ,mat.sign,false);
+ addText("HIP #"+hip,frontX+side*.2,2.1,stallZ,1.6);
+
+ const horseName=names[hallIndex][(stallIndex-1)*1+(side===1?3:0)] || names[hallIndex][stallIndex-1];
+ const data={
+  name:horseName,
+  color:coatColors[(hallIndex+stallIndex+(side===1?2:0))%coatColors.length],
+  hip,
+  breed:hallIndex%3===0?"Standardbred":"Standardbred",
+  age:2+((hallIndex+stallIndex)%5),
+  sex:["Gelding","Colt","Filly","Mare"][(hallIndex+stallIndex)%4],
+  consignor:consignors[hallIndex]
+ };
+
+ const horse=makeHorse(stallX,stallZ,side===-1?1:-1,data);
+ horse.userData=data;
 }
 
-/* ---------------- CONNECTED BUILDING ---------------- */
+/* BUILD NINE HALLS */
+const positions=[
+ [-48,-42],[0,-42],[48,-42],
+ [-48,0],[0,0],[48,0],
+ [-48,42],[0,42],[48,42]
+];
 
-// The halls are arranged in a three-by-three grid.
-// The gaps between them are continuous covered corridors.
+function makeHall(cx,cz,index){
+ addFloor(36,30,cx,cz);
+ addRoof(36,30,cx,cz);
 
-const centersX=[-48,0,48];
-const centersZ=[-42,0,42];
+ // Four walls, each with a central opening.
+ wallX(cx,cz-15);
+ wallX(cx,cz+15);
+ wallZ(cx-18,cz);
+ wallZ(cx+18,cz);
 
-// Main floors between the halls.
+ // Roof supports.
+ for(let x=cx-15;x<=cx+15;x+=10){
+  addBox(.3,7,.3,x,3.5,cz-14,mat.metal,false);
+  addBox(.3,7,.3,x,3.5,cz+14,mat.metal,false);
+ }
+
+ // Center aisle floor.
+ addFloor(11,29,cx,cz,new THREE.MeshStandardMaterial({color:0x696d6c,roughness:1}));
+
+ // Hall sign.
+ addBox(12,1.5,.3,cx,6,cz-14.6,mat.sign,false);
+ addText(consignors[index].toUpperCase(),cx,6,cz-14.4,11);
+
+ // Three stalls on each side.
+ for(let side of [-1,1]){
+  for(let i=0;i<3;i++){
+   makeStall(cx,cz,side,index,i);
+  }
+ }
+
+ for(let x=cx-12;x<=cx+12;x+=12)addLight(x,cz);
+
+ halls.push({name:consignors[index],x:cx,z:cz});
+}
+
+for(let i=0;i<positions.length;i++){
+ makeHall(positions[i][0],positions[i][1],i);
+}
+
+/* CONNECTING CORRIDORS */
 for(const z of [-21,21]){
- floor(144,12,0,z);
- roof(0,z,144,12);
- for(let x=-66;x<=66;x+=12) light(x,z);
+ addFloor(144,12,0,z);
+ addRoof(144,12,0,z);
+ for(let x=-66;x<=66;x+=12)addLight(x,z);
 }
-
 for(const x of [-24,24]){
- floor(12,108,x,0);
- roof(x,0,12,108);
- for(let z=-42;z<=42;z+=18) light(x,z);
+ addFloor(12,108,x,0);
+ addRoof(12,108,x,0);
+ for(let z=-42;z<=42;z+=18)addLight(x,z);
 }
 
-// Entrance lobby at the south side of the complex.
-floor(28,18,0, -67);
-roof(0,-67,28,18);
-box(18,2,.4,materials.sign,0,5.8,-75,false);
-addText("MAIN ENTRANCE",0,5.8,-74.7,0xd8b879);
-light(0,-67);
+/* ENTRANCE AND LOBBY */
+addFloor(28,18,0,-67);
+addRoof(28,18,0,-67);
+addFloor(12,16,0,-52);
+addRoof(12,16,0,-52);
 
-// Reception desk.
-box(7,1.3,2,materials.wood,0,.65,-66,true);
-box(7,.15,2.1,materials.gold,0,1.35,-66,false);
+addBox(18,2,.4,0,5.8,-75,mat.sign,false);
+addText("MAIN ENTRANCE",0,5.8,-74.7,14);
 
-// Entrance hallway connects to the main corridor.
-floor(12,16,0,-52);
-roof(0,-52,12,16);
-light(0,-52);
+addBox(7,1.3,2,0,.65,-66,mat.wood,true);
+addBox(7,.15,2.1,0,1.35,-66,mat.gold,false);
 
-// Build all nine halls.
-let hallIndex=0;
-for(let row=0;row<3;row++){
- for(let col=0;col<3;col++){
-  const [cx,cz]=hallPositions[hallIndex];
-  makeHall(cx,cz,hallNames[hallIndex],hallIndex);
-  hallIndex++;
- }
-}
+// Exterior walls.
+addBox(.8,8,60,-72,4,-42,mat.wall,true);
+addBox(.8,8,60,72,4,-42,mat.wall,true);
+addBox(145,8,.8,0,4,88,mat.wall,true);
+addBox(145,8,.8,0,4,-88,mat.wall,true);
 
-// Exterior boundary walls around the connected complex.
-wallSegment(-72,-42,.8,60,8);
-wallSegment(72,-42,.8,60,8);
-wallSegment(0,-88,145,.8,8);
-wallSegment(0,88,145,.8,8);
+// Entrance corridor side walls.
+addBox(.5,7,18,-6,3.5,-67,mat.wall,true);
+addBox(.5,7,18,6,3.5,-67,mat.wall,true);
 
-// Lobby connecting corridor walls.
-wallSegment(-6,-67,.5,18,7);
-wallSegment(6,-67,.5,18,7);
+/* PLAYER */
+const player={x:0,z:-70,yaw:0,speed:7,radius:.38};
 
-/* ---------------- COLLISION ---------------- */
-
-const player={
- x:0,
- z:-66,
- yaw:0,
- speed:5,
- radius:.65
-};
-
-function circleRectCollision(x,z,r,rect){
- const px=Math.max(rect.minX,Math.min(x,rect.maxX));
- const pz=Math.max(rect.minZ,Math.min(z,rect.maxZ));
+function circleRect(x,z,r,b){
+ const px=Math.max(b.minX,Math.min(x,b.maxX));
+ const pz=Math.max(b.minZ,Math.min(z,b.maxZ));
  const dx=x-px,dz=z-pz;
  return dx*dx+dz*dz<r*r;
 }
 
-function collides(x,z){
- for(const rect of colliders){
-  if(circleRectCollision(x,z,player.radius,rect)) return true;
+function blocked(x,z){
+ for(const b of colliders){
+  if(circleRect(x,z,player.radius,b))return true;
  }
 
- // Horses are solid obstacles too.
- for(const horse of horses){
-  const hx=horse.position.x;
-  const hz=horse.position.z;
-  const dx=x-hx;
-  const dz=z-hz;
-  if(dx*dx+dz*dz<2.3*2.3) return true;
+ for(const h of horses){
+  const dx=x-h.position.x;
+  const dz=z-h.position.z;
+  if(dx*dx+dz*dz<2.15*2.15)return true;
  }
-
  return false;
 }
 
-function movePlayer(dx,dz){
- const nx=player.x+dx;
- const nz=player.z+dz;
-
- // Separate axis movement allows sliding along walls.
- if(!collides(nx,player.z)) player.x=nx;
- if(!collides(player.x,nz)) player.z=nz;
+function move(dx,dz){
+ // Small substeps prevent walking through thin barriers.
+ const distance=Math.hypot(dx,dz);
+ const steps=Math.max(1,Math.ceil(distance/.2));
+ for(let i=0;i<steps;i++){
+  const sx=dx/steps;
+  const sz=dz/steps;
+  if(!blocked(player.x+sx,player.z))player.x+=sx;
+  if(!blocked(player.x,player.z+sz))player.z+=sz;
+ }
 }
 
-/* ---------------- PLAYER CONTROLS ---------------- */
-
+/* KEYBOARD */
 const keys={};
 window.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+ if(e.key.startsWith("Arrow"))e.preventDefault();
 });
 window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-let joystick={x:0,y:0};
+/* MOBILE JOYSTICK */
 const joy=document.getElementById("joystick");
 const stick=document.getElementById("stick");
+let joystick={x:0,y:0};
+let joyId=null;
 
-let joyPointer=null;
-
-joy.addEventListener("pointerdown",e=>{
- joyPointer=e.pointerId;
- joy.setPointerCapture(e.pointerId);
- updateJoy(e);
-});
-joy.addEventListener("pointermove",e=>{
- if(e.pointerId===joyPointer) updateJoy(e);
-});
-function updateJoy(e){
+function joystickMove(e){
  const r=joy.getBoundingClientRect();
  let dx=e.clientX-(r.left+r.width/2);
  let dy=e.clientY-(r.top+r.height/2);
- const length=Math.hypot(dx,dy);
- const max=35;
- if(length>max){dx=dx/length*max;dy=dy/length*max}
- joystick.x=dx/max;
- joystick.y=dy/max;
+ const len=Math.hypot(dx,dy);
+ if(len>35){dx=dx/len*35;dy=dy/len*35}
+ joystick.x=dx/35;
+ joystick.y=dy/35;
  stick.style.transform=`translate(${dx}px,${dy}px)`;
 }
+
+joy.addEventListener("pointerdown",e=>{
+ joyId=e.pointerId;
+ joy.setPointerCapture(e.pointerId);
+ joystickMove(e);
+});
+joy.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyId)joystickMove(e);
+});
 function resetJoy(){
- joyPointer=null;
- joystick.x=0;joystick.y=0;
+ joyId=null;
+ joystick={x:0,y:0};
  stick.style.transform="translate(0px,0px)";
 }
 joy.addEventListener("pointerup",resetJoy);
 joy.addEventListener("pointercancel",resetJoy);
 
-let lookPointer=null,lastLookX=0;
-const look=document.getElementById("mobileLook");
+/* LOOK CONTROL */
+const look=document.getElementById("look");
+let lookId=null,lastX=0;
 
 look.addEventListener("pointerdown",e=>{
- lookPointer=e.pointerId;
- lastLookX=e.clientX;
+ lookId=e.pointerId;
+ lastX=e.clientX;
  look.setPointerCapture(e.pointerId);
 });
 look.addEventListener("pointermove",e=>{
- if(e.pointerId===lookPointer){
-  const dx=e.clientX-lastLookX;
-  player.yaw-=dx*.006;
-  lastLookX=e.clientX;
+ if(e.pointerId===lookId){
+  player.yaw-=(e.clientX-lastX)*.008;
+  lastX=e.clientX;
  }
 });
-look.addEventListener("pointerup",()=>lookPointer=null);
-look.addEventListener("pointercancel",()=>lookPointer=null);
+look.addEventListener("pointerup",()=>lookId=null);
+look.addEventListener("pointercancel",()=>lookId=null);
 
-// Desktop mouse drag.
-let dragging=false,lastMouseX=0;
+/* MOUSE LOOK */
+let dragging=false,mouseX=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.pointerType==="mouse"){
   dragging=true;
-  lastMouseX=e.clientX;
+  mouseX=e.clientX;
  }
 });
 window.addEventListener("pointerup",()=>dragging=false);
 window.addEventListener("pointermove",e=>{
  if(dragging){
-  player.yaw-=(e.clientX-lastMouseX)*.004;
-  lastMouseX=e.clientX;
+  player.yaw-=(e.clientX-mouseX)*.004;
+  mouseX=e.clientX;
  }
 });
 
-/* ---------------- HORSE INSPECTION ---------------- */
-
-let nearbyHorse=null;
-
-const inspectButton=document.getElementById("inspect");
+/* INSPECTION */
+let nearby=null;
 const prompt=document.getElementById("prompt");
+const inspectButton=document.getElementById("inspect");
 const panel=document.getElementById("panel");
 
 function inspectHorse(){
- if(!nearbyHorse)return;
- const d=nearbyHorse.userData;
+ if(!nearby)return;
+ const d=nearby.userData;
  document.getElementById("horseName").textContent=d.name;
  document.getElementById("horseDetails").innerHTML=
   "HIP #"+d.hip+"<br>"+d.breed+"<br>"+d.age+" years old<br>"+d.sex;
- document.getElementById("horseConsignor").textContent=
-  "Consignor: "+d.consignor;
- document.getElementById("horseDescription").textContent=d.description;
+ document.getElementById("horseConsignor").textContent="Consignor: "+d.consignor;
+ document.getElementById("horseDescription").textContent=
+  "You are inspecting this horse in its sale stall.";
  panel.style.display="flex";
 }
-
-function closeInspection(){
- panel.style.display="none";
-}
-
+window.closeInspection=()=>panel.style.display="none";
 inspectButton.addEventListener("click",inspectHorse);
-
 window.addEventListener("keydown",e=>{
- if(e.key.toLowerCase()==="e"&&nearbyHorse)inspectHorse();
+ if(e.key.toLowerCase()==="e")inspectHorse();
  if(e.key==="Escape")closeInspection();
 });
 
-/* ---------------- LOCATION ---------------- */
-
-function getLocation(){
- let closest=null;
- let best=Infinity;
-
- for(const hall of halls){
-  const dx=player.x-hall.cx;
-  const dz=player.z-hall.cz;
-  const dist=Math.hypot(dx,dz);
-  if(dist<best){best=dist;closest=hall}
+/* LOCATION */
+function currentLocation(){
+ let closest=null,dist=Infinity;
+ for(const h of halls){
+  const d=Math.hypot(player.x-h.x,player.z-h.z);
+  if(d<dist){dist=d;closest=h}
  }
-
- if(best<26)return closest.name;
+ if(dist<26)return closest.name;
  if(player.z<-58)return "Main Entrance";
  return "Connecting Hallway";
 }
 
-/* ---------------- CAMERA AND GAME LOOP ---------------- */
-
+/* GAME LOOP */
 const clock=new THREE.Clock();
 
 function update(dt){
- const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joystick.y;
- const strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joystick.x;
+ if(panel.style.display==="flex")return;
 
- const length=Math.hypot(forward,strafe);
+ const forward=
+  (keys.w||keys.arrowup?1:0)-
+  (keys.s||keys.arrowdown?1:0)-
+  joystick.y;
+
+ const side=
+  (keys.d||keys.arrowright?1:0)-
+  (keys.a||keys.arrowleft?1:0)+
+  joystick.x;
+
+ const length=Math.hypot(forward,side);
  if(length>.01){
   const f=forward/Math.max(1,length);
-  const s=strafe/Math.max(1,length);
+  const s=side/Math.max(1,length);
   const dx=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*player.speed*dt;
   const dz=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*player.speed*dt;
-  movePlayer(dx,dz);
+  move(dx,dz);
  }
 
- // Find the closest horse stall.
- nearbyHorse=null;
- let nearest=Infinity;
- for(const horse of horses){
-  const dx=horse.position.x-player.x;
-  const dz=horse.position.z-player.z;
-  const dist=Math.hypot(dx,dz);
-  if(dist<3.8&&dist<nearest){
-   nearest=dist;
-   nearbyHorse=horse;
-  }
+ nearby=null;
+ let best=Infinity;
+ for(const h of horses){
+  const d=Math.hypot(player.x-h.position.x,player.z-h.position.z);
+  if(d<5.4&&d<best){best=d;nearby=h}
  }
 
- if(nearbyHorse){
+ if(nearby){
   prompt.style.display="block";
   inspectButton.style.display="block";
-  prompt.textContent="HIP #"+nearbyHorse.userData.hip+" — "+nearbyHorse.userData.name;
+  prompt.textContent="HIP #"+nearby.userData.hip+" — "+nearby.userData.name;
  }else{
   prompt.style.display="none";
   inspectButton.style.display="none";
  }
 
- document.getElementById("location").textContent=getLocation();
- document.getElementById("status").textContent=
-  nearbyHorse?"Horse available for inspection":"Explore the complex";
+ document.getElementById("location").textContent=currentLocation();
+ document.getElementById("status").textContent=nearby?"Horse available for inspection":"Explore the complex";
 
- // Third-person camera.
- const distance=9;
- const height=5.3;
- const targetX=player.x-Math.sin(player.yaw)*distance;
- const targetZ=player.z-Math.cos(player.yaw)*distance;
-
- const desired=new THREE.Vector3(targetX,height,targetZ);
+ const desired=new THREE.Vector3(
+  player.x-Math.sin(player.yaw)*8,
+  4.8,
+  player.z-Math.cos(player.yaw)*8
+ );
  camera.position.lerp(desired,Math.min(1,dt*5));
  camera.lookAt(player.x,1.8,player.z);
 }
@@ -719,7 +591,7 @@ function update(dt){
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
- if(panel.style.display!=="flex")update(dt);
+ update(dt);
  renderer.render(scene,camera);
 }
 animate();
@@ -729,8 +601,9 @@ window.addEventListener("resize",()=>{
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
-
 </script>
 </body>
 </html>
+
+
 
